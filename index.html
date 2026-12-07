@@ -1,0 +1,2886 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>化学式確認＆元素合体ラボ</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #dbeafe;
+    --secondary: #0d9488;
+    --secondary-soft: #ccfbf1;
+    --accent: #f59e0b;
+    --accent-soft: #fef3c7;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --success: #16a34a;
+    --success-soft: #dcfce7;
+    --radius: 14px;
+    --shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header & Navigation */
+  header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #0284c7 100%);
+    color: #fff;
+    padding: 12px 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .app-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .nav-btn {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .nav-btn:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  .nav-btn.active {
+    background: #ffffff;
+    color: #1e3a8a;
+    border-color: #ffffff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+
+  /* Main Container */
+  main {
+    flex: 1;
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  .view-section {
+    display: none;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .view-section.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Cards & Common UI */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin: 0 0 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #1e293b;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  .mode-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--shadow);
+  }
+
+  .mode-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+  }
+
+  .mode-card h3 {
+    margin: 0 0 8px 0;
+    font-size: 1.15rem;
+    color: var(--primary);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-secondary { background: var(--secondary); color: #fff; }
+  .btn-secondary:hover { filter: brightness(0.92); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+  .btn-outline:hover { background: var(--surface-2); border-color: #94a3b8; }
+  .btn-sm { padding: 6px 11px; font-size: 0.84rem; border-radius: 8px; }
+  .btn-lg { padding: 13px 22px; font-size: 1.05rem; }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .badge-amber { background: var(--accent-soft); color: #b45309; }
+  .badge-teal { background: var(--secondary-soft); color: #0f766e; }
+  .badge-danger { background: var(--danger-soft); color: #b91c1c; }
+
+  /* Inputs */
+  .input-box {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 1.05rem;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    transition: border-color 0.15s;
+    background: #fff;
+  }
+
+  .input-box:focus {
+    border-color: var(--primary);
+  }
+
+  .segmented {
+    display: inline-flex;
+    background: #e2e8f0;
+    padding: 4px;
+    border-radius: 10px;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .seg-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .seg-btn.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  }
+
+  /* Formula Rendering */
+  .formula-display {
+    font-family: "Times New Roman", "Georgia", serif;
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #0f172a;
+  }
+
+  .formula-display sub {
+    font-size: 0.72em;
+    vertical-align: sub;
+  }
+
+  /* Result List Items */
+  .result-item {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+    background: var(--surface-2);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .result-item-main {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .result-name {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .result-desc {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .not-found-box {
+    text-align: center;
+    padding: 28px 16px;
+    background: #f8fafc;
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  /* Handwriting Component */
+  .hw-container {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    background: #f8fafc;
+  }
+
+  .hw-notice {
+    font-size: 0.82rem;
+    color: #92400e;
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+
+  .hw-canvas-wrap {
+    position: relative;
+    background: #ffffff;
+    border: 2px dashed #94a3b8;
+    border-radius: 10px;
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  .hw-canvas {
+    display: block;
+    width: 100%;
+    height: 190px;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .hw-guide-lines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(203,213,225,0.45) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(203,213,225,0.45) 1px, transparent 1px);
+    background-size: 25% 50%;
+  }
+
+  .hw-candidates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    align-items: center;
+  }
+
+  .cand-chip {
+    background: #fff;
+    border: 2px solid var(--primary);
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 1.05rem;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+
+  .cand-chip:hover, .cand-chip.top {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* Game Formula Slots (マスと小さいマスとマス) */
+  .formula-slots-board {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 10px;
+    padding: 20px 14px;
+    background: #eff6ff;
+    border: 2px solid #bfdbfe;
+    border-radius: 14px;
+    margin: 14px 0;
+    min-height: 110px;
+  }
+
+  .slot-unit {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 4px;
+  }
+
+  .slot-elem-box {
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    border: 3px dashed #60a5fa;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: #1e3a8a;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .slot-elem-box.drag-over {
+    background: #dbeafe;
+    border-color: #2563eb;
+    transform: scale(1.06);
+  }
+
+  .slot-elem-box.filled {
+    border-style: solid;
+    border-color: var(--success);
+    background: var(--success-soft);
+    color: #14532d;
+  }
+
+  .slot-elem-box.hinted {
+    border-style: solid;
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: #78350f;
+  }
+
+  .slot-sub-box {
+    width: 34px;
+    height: 36px;
+    border-radius: 8px;
+    border: 2px dashed #60a5fa;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #1e3a8a;
+    margin-bottom: -4px;
+  }
+
+  .slot-sub-box.filled {
+    border-style: solid;
+    border-color: var(--success);
+    background: var(--success-soft);
+    color: #14532d;
+  }
+
+  .slot-sub-box.hinted {
+    border-style: solid;
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: #78350f;
+  }
+
+  /* Timer Bar */
+  .timer-wrap {
+    width: 100%;
+    height: 12px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+
+  .timer-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #16a34a, #eab308, #dc2626);
+    transition: width 0.1s linear;
+  }
+
+  /* Periodic Table Grid */
+  .ptable-scroll {
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+
+  .ptable-grid {
+    display: grid;
+    grid-template-columns: repeat(18, minmax(46px, 1fr));
+    gap: 3px;
+    min-width: 860px;
+  }
+
+  .pt-cell {
+    aspect-ratio: 1 / 1.08;
+    border-radius: 6px;
+    border: 1px solid rgba(0,0,0,0.15);
+    padding: 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.1s, box-shadow 0.1s;
+    text-align: center;
+  }
+
+  .pt-cell:hover {
+    transform: scale(1.12);
+    z-index: 5;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+  }
+
+  .pt-num { font-size: 0.62rem; line-height: 1; opacity: 0.75; }
+  .pt-sym { font-size: 0.92rem; font-weight: 800; line-height: 1.15; }
+  .pt-name { font-size: 0.54rem; line-height: 1; overflow: hidden; white-space: nowrap; max-width: 100%; }
+
+  .cat-nonmetal { background: #dcfce7; color: #14532d; }
+  .cat-noble { background: #e0e7ff; color: #1e1b4b; }
+  .cat-alkali { background: #fee2e2; color: #7f1d1d; }
+  .cat-alkaline { background: #ffedd5; color: #7c2d12; }
+  .cat-metalloid { background: #fef9c3; color: #713f12; }
+  .cat-halogen { background: #cffafe; color: #164e63; }
+  .cat-transition { background: #f1f5f9; color: #1e293b; }
+  .cat-post { background: #f3e8ff; color: #4c1d95; }
+  .cat-lanthanide { background: #fce7f3; color: #831843; }
+  .cat-actinide { background: #ffe4e6; color: #881337; }
+
+  /* Toast Notification */
+  #toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #1e293b;
+    color: #fff;
+    padding: 11px 20px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    z-index: 999;
+    transition: transform 0.25s ease;
+    pointer-events: none;
+    max-width: 90vw;
+    text-align: center;
+  }
+
+  #toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    background: #fff;
+    border-radius: 16px;
+    max-width: 960px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+  }
+
+  .option-group {
+    margin-bottom: 14px;
+  }
+
+  .option-label {
+    font-weight: 800;
+    font-size: 0.92rem;
+    margin-bottom: 6px;
+    display: block;
+    color: #334155;
+  }
+
+  .chip-select {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .choice-pill {
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: #fff;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .choice-pill.selected {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  table.review-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 0.9rem;
+  }
+
+  table.review-table th, table.review-table td {
+    border: 1px solid var(--border);
+    padding: 9px 10px;
+    text-align: left;
+  }
+
+  table.review-table th {
+    background: #f1f5f9;
+    font-weight: 800;
+  }
+
+  @media (max-width: 640px) {
+    .slot-elem-box { width: 52px; height: 52px; font-size: 1.3rem; }
+    .slot-sub-box { width: 28px; height: 30px; font-size: 0.92rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="app-title" onclick="switchView('home')">
+      <span>🧪</span>
+      <span>化学式確認＆元素合体ラボ</span>
+    </div>
+    <nav class="nav-tabs">
+      <button class="nav-btn active" data-view="home" onclick="switchView('home')">🏠 ホーム</button>
+      <button class="nav-btn" data-view="lookup-name" onclick="switchView('lookup-name')">🔍 物質名→化学式</button>
+      <button class="nav-btn" data-view="lookup-formula" onclick="switchView('lookup-formula')">⚗️ 化学式→できる物</button>
+      <button class="nav-btn" data-view="game" onclick="switchView('game')">🎮 元素合体ゲーム</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== VIEW 1: HOME ==================== -->
+  <section id="view-home" class="view-section active">
+    <div class="card" style="background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%); border-color: #bfdbfe;">
+      <h2 class="card-title" style="font-size: 1.3rem;">🔬 ようこそ！化学式確認＆元素合体ラボへ</h2>
+      <p style="margin: 0 0 12px 0; color: #334155;">
+        身近な物（10円玉・重曹・砂糖など）の化学式を調べたり、化学式からできている物を探したり、元素を組み合わせて物質を作るゲームで楽しく学べます。
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px;">
+        <button class="btn btn-primary" onclick="openModal('modal-guide')">📖 アプリの使い方・ルール説明</button>
+        <button class="btn btn-secondary" onclick="openModal('modal-ptable')">📊 元素周期表を見る（全118元素）</button>
+        <button class="btn btn-outline" onclick="openModal('modal-json')">📂 JSONデータ追加・管理（現在 <span id="total-db-count">0</span> 件）</button>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="mode-card" onclick="switchView('lookup-name')">
+        <div>
+          <span class="badge">モード 1</span>
+          <h3>🔍 物質名から化学式を調べる</h3>
+          <p style="color:var(--text-muted); font-size:0.92rem;">
+            「10円玉」「食塩」「重曹」「ブドウ糖」など身近な物や物質名を入力して化学式と構成元素を調べます。キーボード・手書きの両対応！
+          </p>
+        </div>
+        <button class="btn btn-primary" style="margin-top:12px;">調べてみる →</button>
+      </div>
+
+      <div class="mode-card" onclick="switchView('lookup-formula')">
+        <div>
+          <span class="badge badge-teal">モード 2</span>
+          <h3>⚗️ 化学式からできる物を調べる</h3>
+          <p style="color:var(--text-muted); font-size:0.92rem;">
+            「CO2」「CaCO3」「H2O」などの化学式をキーボードや手書きで入力すると、その化学式で作られている物を最大5つ表示します。
+          </p>
+        </div>
+        <button class="btn btn-secondary" style="margin-top:12px;">探してみる →</button>
+      </div>
+
+      <div class="mode-card" onclick="switchView('game')">
+        <div>
+          <span class="badge badge-amber">モード 3</span>
+          <h3>🎮 元素合体ゲーム</h3>
+          <p style="color:var(--text-muted); font-size:0.92rem;">
+            お題の物質に使われている元素と個数を合体させて完成させよう！難易度★1〜★5、練習・標準・上級モード、周期表ドラッグ・手書き・キーボードに対応。
+          </p>
+        </div>
+        <button class="btn btn-accent" style="margin-top:12px;">ゲームを始める →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 2: SUBSTANCE -> FORMULA ==================== -->
+  <section id="view-lookup-name" class="view-section">
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+        <h2 class="card-title" style="margin:0;">🔍 入力したものの化学式を出す</h2>
+        <div class="segmented" id="m1-input-tabs">
+          <button class="seg-btn active" onclick="setM1InputMode('keyboard')">⌨️ キーボード入力</button>
+          <button class="seg-btn" onclick="setM1InputMode('handwriting')">✍️ 手書き入力</button>
+        </div>
+      </div>
+
+      <!-- Keyboard Panel -->
+      <div id="m1-keyboard-panel">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="m1-search-input" class="input-box" style="flex:1; min-width:220px;"
+                 placeholder="例：10円玉、水、重曹、食塩、エタノール、カフェイン..."
+                 oninput="runNameSearch()">
+          <button class="btn btn-primary" onclick="runNameSearch()">検索</button>
+          <button class="btn btn-outline" onclick="document.getElementById('m1-search-input').value=''; runNameSearch();">クリア</button>
+        </div>
+        <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+          <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">クイック例：</span>
+          <button class="btn btn-outline btn-sm" onclick="quickNameSearch('10円玉')">10円玉</button>
+          <button class="btn btn-outline btn-sm" onclick="quickNameSearch('重曹')">重曹</button>
+          <button class="btn btn-outline btn-sm" onclick="quickNameSearch('ドライアイス')">ドライアイス</button>
+          <button class="btn btn-outline btn-sm" onclick="quickNameSearch('チョーク')">チョーク</button>
+          <button class="btn btn-outline btn-sm" onclick="quickNameSearch('胃薬')">胃薬</button>
+          <button class="btn btn-outline btn-sm" onclick="quickNameSearch('砂糖')">砂糖</button>
+        </div>
+      </div>
+
+      <!-- Handwriting Panel -->
+      <div id="m1-handwriting-panel" style="display:none;">
+        <div id="hw-mount-m1"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">📋 検索結果</h3>
+      <div id="m1-results"></div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: FORMULA -> SUBSTANCES ==================== -->
+  <section id="view-lookup-formula" class="view-section">
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+        <h2 class="card-title" style="margin:0;">⚗️ 入力した化学式を使ってできている物を出す（最大5つ）</h2>
+        <div class="segmented" id="m2-input-tabs">
+          <button class="seg-btn active" onclick="setM2InputMode('keyboard')">⌨️ キーボード入力</button>
+          <button class="seg-btn" onclick="setM2InputMode('handwriting')">✍️ 手書き入力</button>
+        </div>
+      </div>
+
+      <p style="font-size:0.86rem; color:var(--text-muted); margin-top:0;">
+        ※大文字と小文字を区別します（例：一酸化炭素は <code>CO</code>、コバルトは <code>Co</code>）。下付き数字は通常の数字で入力してください（例：<code>H2O</code>、<code>CaCO3</code>）。
+      </p>
+
+      <!-- Keyboard Panel -->
+      <div id="m2-keyboard-panel">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="m2-formula-input" class="input-box" style="flex:1; min-width:220px; font-family:monospace; font-size:1.15rem;"
+                 placeholder="例：CO2、CaCO3、SiO2、C6H12O6、H2O..."
+                 oninput="runFormulaSearch()">
+          <button class="btn btn-secondary" onclick="runFormulaSearch()">調べる</button>
+          <button class="btn btn-outline" onclick="document.getElementById('m2-formula-input').value=''; runFormulaSearch();">クリア</button>
+        </div>
+        <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+          <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">クイック例：</span>
+          <button class="btn btn-outline btn-sm" onclick="quickFormulaSearch('CO2')">CO₂</button>
+          <button class="btn btn-outline btn-sm" onclick="quickFormulaSearch('CaCO3')">CaCO₃</button>
+          <button class="btn btn-outline btn-sm" onclick="quickFormulaSearch('SiO2')">SiO₂</button>
+          <button class="btn btn-outline btn-sm" onclick="quickFormulaSearch('C')">C</button>
+          <button class="btn btn-outline btn-sm" onclick="quickFormulaSearch('C6H12O6')">C₆H₁₂O₆</button>
+          <button class="btn btn-outline btn-sm" onclick="quickFormulaSearch('NaCl')">NaCl</button>
+        </div>
+      </div>
+
+      <!-- Handwriting Panel -->
+      <div id="m2-handwriting-panel" style="display:none;">
+        <div id="hw-mount-m2"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">📦 該当する物質（最大5件）</h3>
+      <div id="m2-results"></div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 4: ELEMENT FUSION GAME ==================== -->
+  <section id="view-game" class="view-section">
+    <!-- 4A. Game Setup -->
+    <div id="game-setup-screen" class="card">
+      <h2 class="card-title">🎮 元素合体ゲーム 設定</h2>
+
+      <div class="grid-2">
+        <div>
+          <div class="option-group">
+            <span class="option-label">1. 難易度（星1〜星5・ランダム）</span>
+            <div class="chip-select" id="opt-difficulty">
+              <button class="choice-pill selected" data-val="1">★☆☆☆☆ (星1)</button>
+              <button class="choice-pill" data-val="2">★★☆☆☆ (星2)</button>
+              <button class="choice-pill" data-val="3">★★★☆☆ (星3)</button>
+              <button class="choice-pill" data-val="4">★★★★☆ (星4)</button>
+              <button class="choice-pill" data-val="5">★★★★★ (星5)</button>
+              <button class="choice-pill" data-val="random">🎲 ランダム (星1〜5)</button>
+            </div>
+          </div>
+
+          <div class="option-group">
+            <span class="option-label">2. 問題数</span>
+            <div class="chip-select" id="opt-count">
+              <button class="choice-pill" data-val="3">3問</button>
+              <button class="choice-pill selected" data-val="5">5問</button>
+              <button class="choice-pill" data-val="10">10問</button>
+              <button class="choice-pill" data-val="20">20問</button>
+              <button class="choice-pill" data-val="50">50問</button>
+            </div>
+          </div>
+
+          <div class="option-group">
+            <span class="option-label">3. 時間制限（1問あたり）</span>
+            <div class="chip-select" id="opt-time">
+              <button class="choice-pill" data-val="10">10秒</button>
+              <button class="choice-pill" data-val="20">20秒</button>
+              <button class="choice-pill selected" data-val="30">30秒</button>
+              <button class="choice-pill" data-val="60">1分</button>
+              <button class="choice-pill" data-val="0">なし</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="option-group">
+            <span class="option-label">4. 開始時の入力方法（※ゲーム中も切替可能）</span>
+            <div class="chip-select" id="opt-input">
+              <button class="choice-pill selected" data-val="keyboard">⌨️ キーボード入力</button>
+              <button class="choice-pill" data-val="handwriting">✍️ 手書き入力</button>
+              <button class="choice-pill" data-val="ptable">📊 周期表からドラッグ</button>
+            </div>
+          </div>
+
+          <div class="option-group">
+            <span class="option-label">5. 元素を入れる順番</span>
+            <div class="chip-select" id="opt-order">
+              <button class="choice-pill selected" data-val="any">🔀 順不同（どの順番でもOK）</button>
+              <button class="choice-pill" data-val="strict">➡️ 化学式の左から順</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;">
+
+      <span class="option-label">6. モードを選んでゲーム開始！</span>
+      <div class="grid-3">
+        <div class="mode-card" style="padding:16px;" onclick="startGame('practice')">
+          <div>
+            <span class="badge badge-teal">練習モード</span>
+            <h4 style="margin:8px 0 4px 0;">🌱 じっくり練習</h4>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">
+              間違えても何回でも挑戦できます。（時間制限あり設定も有効・5問につき1回ヒント可）
+            </p>
+          </div>
+          <button class="btn btn-secondary" style="margin-top:12px;">練習モードで開始</button>
+        </div>
+
+        <div class="mode-card" style="padding:16px;" onclick="startGame('standard')">
+          <div>
+            <span class="badge">標準モード</span>
+            <h4 style="margin:8px 0 4px 0;">⚡ 標準チャレンジ</h4>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">
+              1問につき3回まで挑戦できます。3回間違えると次の問題へ進みます。（5問につき1回ヒント可）
+            </p>
+          </div>
+          <button class="btn btn-primary" style="margin-top:12px;">標準モードで開始</button>
+        </div>
+
+        <div class="mode-card" style="padding:16px;" onclick="startGame('hard')">
+          <div>
+            <span class="badge badge-danger">上級モード</span>
+            <h4 style="margin:8px 0 4px 0;">🔥 一発勝負マスター</h4>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">
+              一発勝負！1回でも間違えたらすぐに次の問題へ進みます。（ヒントなし）
+            </p>
+          </div>
+          <button class="btn btn-danger" style="margin-top:12px;">上級モードで開始</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4B. Active Gameplay Screen -->
+    <div id="game-play-screen" style="display:none;">
+      <div class="card">
+        <!-- Top Status Bar -->
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <span class="badge" id="gp-progress" style="font-size:0.95rem;">第 1 / 5 問</span>
+            <span class="badge badge-teal" id="gp-mode-label">標準モード</span>
+            <span class="badge badge-amber" id="gp-lives-label">残りチャンス: 3回</span>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <button id="gp-hint-btn" class="btn btn-accent btn-sm" onclick="useGameHint()">💡 ヒント (残り1回)</button>
+            <button class="btn btn-outline btn-sm" style="border-color:#dc2626; color:#dc2626;" onclick="endGameEarly()">⏹ ゲームを途中で終了</button>
+          </div>
+        </div>
+
+        <!-- Timer Bar -->
+        <div id="gp-timer-area">
+          <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:700; color:var(--text-muted);">
+            <span>⏱ 残り時間</span>
+            <span id="gp-timer-text">30.0 秒</span>
+          </div>
+          <div class="timer-wrap">
+            <div id="gp-timer-fill" class="timer-fill"></div>
+          </div>
+        </div>
+
+        <!-- Question Target -->
+        <div style="text-align:center; padding:10px 0;">
+          <div style="font-size:0.88rem; color:var(--text-muted); font-weight:700;">
+            お題の物質を作ろう！（<span id="gp-diff-stars">★☆☆☆☆</span> / <span id="gp-order-badge">順不同OK</span>）
+          </div>
+          <div id="gp-target-name" style="font-size:1.75rem; font-weight:900; color:#0f172a; margin:4px 0;">
+            水
+          </div>
+          <div id="gp-target-hint-text" style="font-size:0.88rem; color:var(--text-muted);">
+            ヒント：生命に欠かせない液体
+          </div>
+        </div>
+
+        <!-- Formula Slots (マスと小さいマスとマス) -->
+        <div id="gp-slots-board" class="formula-slots-board"></div>
+
+        <!-- Feedback Banner -->
+        <div id="gp-feedback" style="text-align:center; min-height:28px; font-weight:800; font-size:0.98rem; margin-bottom:8px;"></div>
+
+        <!-- Mid-game Input Method Switcher -->
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; border-top:1px solid var(--border); padding-top:12px; margin-bottom:12px;">
+          <span style="font-weight:800; font-size:0.9rem;">入力方法切替：</span>
+          <div class="segmented" id="gp-input-switcher">
+            <button class="seg-btn active" data-mode="keyboard" onclick="switchGameInputMode('keyboard')">⌨️ キーボード</button>
+            <button class="seg-btn" data-mode="handwriting" onclick="switchGameInputMode('handwriting')">✍️ 手書き</button>
+            <button class="seg-btn" data-mode="ptable" onclick="switchGameInputMode('ptable')">📊 周期表ドラッグ</button>
+          </div>
+        </div>
+
+        <!-- Input Panel 1: Keyboard -->
+        <div id="gp-panel-keyboard">
+          <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:14px;">
+            <p style="margin:0 0 10px 0; font-size:0.86rem; color:var(--text-muted);">
+              例：水（H₂O）なら「<b>水素</b>」と個数「<b>2</b>」を選んで<b>「追加（次へ）」</b>、次に「<b>酸素</b>」と「<b>1</b>」で<b>「決定」</b>を押します。（元素記号 <code>H</code> や <code>O</code> でもOK・大文字小文字区別あり）
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+              <div style="flex:2; min-width:170px;">
+                <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:4px;">元素名 または 元素記号</label>
+                <input type="text" id="gp-kb-elem" class="input-box" placeholder="例：水素 または H"
+                       onkeydown="if(event.key==='Enter') submitGameKeyboardEntry()">
+              </div>
+              <div style="flex:1; min-width:150px;">
+                <label style="font-size:0.8rem; font-weight:700; display:block; margin-bottom:4px;">個数（何個？）</label>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <button class="btn btn-outline" onclick="adjustKbCount(-1)">－</button>
+                  <input type="number" id="gp-kb-count" class="input-box" value="1" min="1" max="30" style="text-align:center; font-weight:800;">
+                  <button class="btn btn-outline" onclick="adjustKbCount(1)">＋</button>
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; align-self:flex-end;">
+                <button class="btn btn-primary btn-lg" onclick="submitGameKeyboardEntry()">次へ / 決定</button>
+              </div>
+            </div>
+            <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+              <span style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">個数クイック：</span>
+              <button class="btn btn-outline btn-sm" onclick="setKbCount(1)">1つ</button>
+              <button class="btn btn-outline btn-sm" onclick="setKbCount(2)">2つ</button>
+              <button class="btn btn-outline btn-sm" onclick="setKbCount(3)">3つ</button>
+              <button class="btn btn-outline btn-sm" onclick="setKbCount(4)">4つ</button>
+              <button class="btn btn-outline btn-sm" onclick="setKbCount(5)">5つ</button>
+              <button class="btn btn-outline btn-sm" onclick="setKbCount(6)">6つ</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Input Panel 2: Handwriting -->
+        <div id="gp-panel-handwriting" style="display:none;">
+          <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:14px;">
+            <p style="margin:0 0 8px 0; font-size:0.86rem; color:var(--text-muted);">
+              キャンバスに元素記号または元素名（例：<code>H</code>、<code>O</code>、<code>水素</code>）を書くか、<code>H2</code> のように数字付きで書いて<b>「追加 / 決定」</b>を押してください。
+            </p>
+            <div id="hw-mount-game"></div>
+          </div>
+        </div>
+
+        <!-- Input Panel 3: Periodic Table Drag & Drop -->
+        <div id="gp-panel-ptable" style="display:none;">
+          <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px;">
+            <p style="margin:0 0 8px 0; font-size:0.85rem; color:var(--text-muted);">
+              下の周期表から元素を上の空きマスへ<b>ドラッグ＆ドロップ</b>（または元素をタップしてから空きマスをタップ）してください。同じ元素を複数個入れる場合は、続けて同じ元素を入れるか下の個数を選択してください。
+            </p>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:8px;">
+              <span style="font-size:0.84rem; font-weight:700;">選択中の元素：</span>
+              <span id="gp-pt-selected-badge" class="badge" style="font-size:0.92rem;">なし</span>
+              <span style="font-size:0.84rem; font-weight:700; margin-left:8px;">投入個数：</span>
+              <select id="gp-pt-batch-count" class="input-box" style="width:auto; padding:5px 10px; font-size:0.9rem;">
+                <option value="1">1個ずつ</option>
+                <option value="2">2個まとめて</option>
+                <option value="3">3個まとめて</option>
+                <option value="4">4個まとめて</option>
+                <option value="5">5個まとめて</option>
+                <option value="6">6個まとめて</option>
+              </select>
+            </div>
+            <div class="ptable-scroll">
+              <div id="gp-ptable-grid" class="ptable-grid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4C. Game Result Screen -->
+    <div id="game-result-screen" style="display:none;">
+      <div class="card">
+        <h2 class="card-title" style="font-size:1.35rem;">🏆 元素合体ゲーム 結果発表</h2>
+        <div class="grid-3" style="margin-bottom:16px;">
+          <div style="background:var(--success-soft); border:1px solid #86efac; border-radius:12px; padding:16px; text-align:center;">
+            <div style="font-size:0.9rem; font-weight:700; color:#166534;">正解回数</div>
+            <div id="res-correct" style="font-size:2rem; font-weight:900; color:#15803d;">0 回</div>
+          </div>
+          <div style="background:var(--danger-soft); border:1px solid #fca5a5; border-radius:12px; padding:16px; text-align:center;">
+            <div style="font-size:0.9rem; font-weight:700; color:#991b1b;">間違えた回数（ミス/時間切れ）</div>
+            <div id="res-wrong" style="font-size:2rem; font-weight:900; color:#b91c1c;">0 回</div>
+          </div>
+          <div style="background:var(--primary-soft); border:1px solid #93c5fd; border-radius:12px; padding:16px; text-align:center;">
+            <div style="font-size:0.9rem; font-weight:700; color:#1e40af;">総入力挑戦回数</div>
+            <div id="res-attempts" style="font-size:2rem; font-weight:900; color:#1d4ed8;">0 回</div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
+          <button class="btn btn-primary" onclick="resetToGameSetup()">🔄 設定に戻ってもう一度遊ぶ</button>
+          <button class="btn btn-outline" onclick="switchView('home')">🏠 ホームへ戻る</button>
+        </div>
+
+        <h3 class="card-title">📝 出題された問題と入力した答えの振り返り</h3>
+        <div style="overflow-x:auto;">
+          <table class="review-table">
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>お題の物質</th>
+                <th>正しい化学式</th>
+                <th>あなたの入力履歴</th>
+                <th>判定</th>
+              </tr>
+            </thead>
+            <tbody id="res-review-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- Guide Modal -->
+<div id="modal-guide" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-guide')">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 class="card-title" style="margin:0;">📖 アプリの使い方・仕様ガイド</h2>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('modal-guide')">✕ 閉じる</button>
+    </div>
+    <div style="display:grid; gap:12px; font-size:0.94rem;">
+      <div class="card" style="margin:0; background:#f8fafc;">
+        <h4 style="margin:0 0 6px 0; color:var(--primary);">① 物質名から化学式を調べる</h4>
+        <p style="margin:0;">「10円玉」「重曹」「食塩」「砂糖」などの身近な物や学校で習う物質名をキーボードまたは手書きで入力すると、化学式・使われている元素・解説を表示します。登録されていない物質は「見つかりませんでした」と表示されます。</p>
+      </div>
+      <div class="card" style="margin:0; background:#f8fafc;">
+        <h4 style="margin:0 0 6px 0; color:var(--secondary);">② 化学式からできている物を調べる</h4>
+        <p style="margin:0;"><code>CO2</code> や <code>CaCO3</code> などの化学式を入力すると、その化学式で作られている身近な物を<strong>最大5つ</strong>表示します。元素記号は大文字・小文字を区別します（例：<code>Co</code> はコバルト、<code>CO</code> は一酸化炭素）。</p>
+      </div>
+      <div class="card" style="margin:0; background:#f8fafc;">
+        <h4 style="margin:0 0 6px 0; color:#b45309;">③ 元素合体ゲーム</h4>
+        <ul style="margin:0; padding-left:20px;">
+          <li><strong>マス目の見方：</strong>大きなマスに「元素記号」、右下の小さなマスに「原子の数」が入ります（例：H₂O なら <code>[H][₂] [O]</code>）。</li>
+          <li><strong>入力方法の切替：</strong>ゲーム画面の上部から「キーボード」「手書き」「周期表ドラッグ」をいつでも切り替えられます。</li>
+          <li><strong>ヒント機能：</strong>練習モード・標準モードでは、5問につき1回ヒントが使え、使われている元素を1つ教えてくれます。</li>
+        </ul>
+      </div>
+      <div class="card" style="margin:0; background:#f8fafc;">
+        <h4 style="margin:0 0 6px 0;">④ JSONファイルでの物質追加</h4>
+        <p style="margin:0;">ホーム画面の「JSONデータ追加・管理」から、オリジナルの物質リスト（JSON形式）を読み込んでブラウザに保存できます。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Periodic Table Viewer Modal -->
+<div id="modal-ptable" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-ptable')">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h2 class="card-title" style="margin:0;">📊 元素周期表（全118元素）</h2>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('modal-ptable')">✕ 閉じる</button>
+    </div>
+    <div id="pt-detail-banner" style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:10px 14px; margin-bottom:10px; font-weight:700;">
+      元素をタップすると原子番号・元素記号・日本語名・分類が表示されます。
+    </div>
+    <div class="ptable-scroll">
+      <div id="modal-ptable-grid" class="ptable-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- JSON Import / Manage Modal -->
+<div id="modal-json" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-json')">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 class="card-title" style="margin:0;">📂 JSONデータ追加・管理（ローカルストレージ保存）</h2>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('modal-json')">✕ 閉じる</button>
+    </div>
+    <p style="font-size:0.9rem; color:var(--text-muted); margin-top:0;">
+      JSONファイルを読み込むか、下のテキスト欄にJSONを貼り付けて追加できます。追加したデータはブラウザ（localStorage）に自動保存されます。
+    </p>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+      <label class="btn btn-primary">
+        📁 JSONファイルを選択して追加
+        <input type="file" accept=".json,application/json" style="display:none;" onchange="handleJsonFileUpload(event)">
+      </label>
+      <button class="btn btn-outline" onclick="downloadSampleJson()">⬇️ サンプルJSONをダウンロード</button>
+      <button class="btn btn-danger btn-sm" onclick="clearCustomSubstances()">🗑 追加データをすべて削除</button>
+    </div>
+
+    <label style="font-weight:700; font-size:0.86rem; display:block; margin-bottom:4px;">JSONテキスト直接貼り付け（配列形式）</label>
+    <textarea id="json-paste-area" class="input-box" rows="6" style="font-family:monospace; font-size:0.85rem;" placeholder='[
+  {
+    "name": "カフェイン",
+    "aliases": ["コーヒー成分", "茶葉成分"],
+    "formula": "C8H10N4O2",
+    "difficulty": 5,
+    "desc": "コーヒーやお茶に含まれるアルカロイドの一種。"
+  }
+]'></textarea>
+    <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-size:0.84rem; color:var(--text-muted);">現在登録中のカスタム物質：<strong id="custom-db-count">0</strong> 件</span>
+      <button class="btn btn-secondary" onclick="importJsonFromText()">貼り付けたJSONを追加</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============================================================================
+   1. ALL 118 ELEMENTS DATA (Atomic Number, Symbol, Japanese Name, Grid Pos, Cat)
+   ============================================================================ */
+const ELEMENTS = [
+  {z:1,s:"H",n:"水素",r:1,c:1,cat:"nonmetal"},{z:2,s:"He",n:"ヘリウム",r:1,c:18,cat:"noble"},
+  {z:3,s:"Li",n:"リチウム",r:2,c:1,cat:"alkali"},{z:4,s:"Be",n:"ベリリウム",r:2,c:2,cat:"alkaline"},
+  {z:5,s:"B",n:"ホウ素",r:2,c:13,cat:"metalloid"},{z:6,s:"C",n:"炭素",r:2,c:14,cat:"nonmetal"},
+  {z:7,s:"N",n:"窒素",r:2,c:15,cat:"nonmetal"},{z:8,s:"O",n:"酸素",r:2,c:16,cat:"nonmetal"},
+  {z:9,s:"F",n:"フッ素",r:2,c:17,cat:"halogen"},{z:10,s:"Ne",n:"ネオン",r:2,c:18,cat:"noble"},
+  {z:11,s:"Na",n:"ナトリウム",r:3,c:1,cat:"alkali"},{z:12,s:"Mg",n:"マグネシウム",r:3,c:2,cat:"alkaline"},
+  {z:13,s:"Al",n:"アルミニウム",r:3,c:13,cat:"post"},{z:14,s:"Si",n:"ケイ素",r:3,c:14,cat:"metalloid"},
+  {z:15,s:"P",n:"リン",r:3,c:15,cat:"nonmetal"},{z:16,s:"S",n:"硫黄",r:3,c:16,cat:"nonmetal"},
+  {z:17,s:"Cl",n:"塩素",r:3,c:17,cat:"halogen"},{z:18,s:"Ar",n:"アルゴン",r:3,c:18,cat:"noble"},
+  {z:19,s:"K",n:"カリウム",r:4,c:1,cat:"alkali"},{z:20,s:"Ca",n:"カルシウム",r:4,c:2,cat:"alkaline"},
+  {z:21,s:"Sc",n:"スカンジウム",r:4,c:3,cat:"transition"},{z:22,s:"Ti",n:"チタン",r:4,c:4,cat:"transition"},
+  {z:23,s:"V",n:"バナジウム",r:4,c:5,cat:"transition"},{z:24,s:"Cr",n:"クロム",r:4,c:6,cat:"transition"},
+  {z:25,s:"Mn",n:"マンガン",r:4,c:7,cat:"transition"},{z:26,s:"Fe",n:"鉄",r:4,c:8,cat:"transition"},
+  {z:27,s:"Co",n:"コバルト",r:4,c:9,cat:"transition"},{z:28,s:"Ni",n:"ニッケル",r:4,c:10,cat:"transition"},
+  {z:29,s:"Cu",n:"銅",r:4,c:11,cat:"transition"},{z:30,s:"Zn",n:"亜鉛",r:4,c:12,cat:"transition"},
+  {z:31,s:"Ga",n:"ガリウム",r:4,c:13,cat:"post"},{z:32,s:"Ge",n:"ゲルマニウム",r:4,c:14,cat:"metalloid"},
+  {z:33,s:"As",n:"ヒ素",r:4,c:15,cat:"metalloid"},{z:34,s:"Se",n:"セレン",r:4,c:16,cat:"nonmetal"},
+  {z:35,s:"Br",n:"臭素",r:4,c:17,cat:"halogen"},{z:36,s:"Kr",n:"クリプトン",r:4,c:18,cat:"noble"},
+  {z:37,s:"Rb",n:"ルビジウム",r:5,c:1,cat:"alkali"},{z:38,s:"Sr",n:"ストロンチウム",r:5,c:2,cat:"alkaline"},
+  {z:39,s:"Y",n:"イットリウム",r:5,c:3,cat:"transition"},{z:40,s:"Zr",n:"ジルコニウム",r:5,c:4,cat:"transition"},
+  {z:41,s:"Nb",n:"ニオブ",r:5,c:5,cat:"transition"},{z:42,s:"Mo",n:"モリブデン",r:5,c:6,cat:"transition"},
+  {z:43,s:"Tc",n:"テクネチウム",r:5,c:7,cat:"transition"},{z:44,s:"Ru",n:"ルテニウム",r:5,c:8,cat:"transition"},
+  {z:45,s:"Rh",n:"ロジウム",r:5,c:9,cat:"transition"},{z:46,s:"Pd",n:"パラジウム",r:5,c:10,cat:"transition"},
+  {z:47,s:"Ag",n:"銀",r:5,c:11,cat:"transition"},{z:48,s:"Cd",n:"カドミウム",r:5,c:12,cat:"transition"},
+  {z:49,s:"In",n:"インジウム",r:5,c:13,cat:"post"},{z:50,s:"Sn",n:"スズ",r:5,c:14,cat:"post"},
+  {z:51,s:"Sb",n:"アンチモン",r:5,c:15,cat:"metalloid"},{z:52,s:"Te",n:"テルル",r:5,c:16,cat:"metalloid"},
+  {z:53,s:"I",n:"ヨウ素",r:5,c:17,cat:"halogen"},{z:54,s:"Xe",n:"キセノン",r:5,c:18,cat:"noble"},
+  {z:55,s:"Cs",n:"セシウム",r:6,c:1,cat:"alkali"},{z:56,s:"Ba",n:"バリウム",r:6,c:2,cat:"alkaline"},
+  {z:57,s:"La",n:"ランタン",r:9,c:3,cat:"lanthanide"},{z:58,s:"Ce",n:"セリウム",r:9,c:4,cat:"lanthanide"},
+  {z:59,s:"Pr",n:"プラセオジム",r:9,c:5,cat:"lanthanide"},{z:60,s:"Nd",n:"ネオジム",r:9,c:6,cat:"lanthanide"},
+  {z:61,s:"Pm",n:"プロメチウム",r:9,c:7,cat:"lanthanide"},{z:62,s:"Sm",n:"サマリウム",r:9,c:8,cat:"lanthanide"},
+  {z:63,s:"Eu",n:"ユウロピウム",r:9,c:9,cat:"lanthanide"},{z:64,s:"Gd",n:"ガドリニウム",r:9,c:10,cat:"lanthanide"},
+  {z:65,s:"Tb",n:"テルビウム",r:9,c:11,cat:"lanthanide"},{z:66,s:"Dy",n:"ジスプロシウム",r:9,c:12,cat:"lanthanide"},
+  {z:67,s:"Ho",n:"ホルミウム",r:9,c:13,cat:"lanthanide"},{z:68,s:"Er",n:"エルビウム",r:9,c:14,cat:"lanthanide"},
+  {z:69,s:"Tm",n:"ツリウム",r:9,c:15,cat:"lanthanide"},{z:70,s:"Yb",n:"イッテルビウム",r:9,c:16,cat:"lanthanide"},
+  {z:71,s:"Lu",n:"ルテチウム",r:9,c:17,cat:"lanthanide"},
+  {z:72,s:"Hf",n:"ハフニウム",r:6,c:4,cat:"transition"},{z:73,s:"Ta",n:"タンタル",r:6,c:5,cat:"transition"},
+  {z:74,s:"W",n:"タングステン",r:6,c:6,cat:"transition"},{z:75,s:"Re",n:"レニウム",r:6,c:7,cat:"transition"},
+  {z:76,s:"Os",n:"オスミウム",r:6,c:8,cat:"transition"},{z:77,s:"Ir",n:"イリジウム",r:6,c:9,cat:"transition"},
+  {z:78,s:"Pt",n:"白金",r:6,c:10,cat:"transition"},{z:79,s:"Au",n:"金",r:6,c:11,cat:"transition"},
+  {z:80,s:"Hg",n:"水銀",r:6,c:12,cat:"transition"},{z:81,s:"Tl",n:"タリウム",r:6,c:13,cat:"post"},
+  {z:82,s:"Pb",n:"鉛",r:6,c:14,cat:"post"},{z:83,s:"Bi",n:"ビスマス",r:6,c:15,cat:"post"},
+  {z:84,s:"Po",n:"ポロニウム",r:6,c:16,cat:"metalloid"},{z:85,s:"At",n:"アスタチン",r:6,c:17,cat:"halogen"},
+  {z:86,s:"Rn",n:"ラドン",r:6,c:18,cat:"noble"},
+  {z:87,s:"Fr",n:"フランシウム",r:7,c:1,cat:"alkali"},{z:88,s:"Ra",n:"ラジウム",r:7,c:2,cat:"alkaline"},
+  {z:89,s:"Ac",n:"アクチニウム",r:10,c:3,cat:"actinide"},{z:90,s:"Th",n:"トリウム",r:10,c:4,cat:"actinide"},
+  {z:91,s:"Pa",n:"プロトアクチニウム",r:10,c:5,cat:"actinide"},{z:92,s:"U",n:"ウラン",r:10,c:6,cat:"actinide"},
+  {z:93,s:"Np",n:"ネプツニウム",r:10,c:7,cat:"actinide"},{z:94,s:"Pu",n:"プルトニウム",r:10,c:8,cat:"actinide"},
+  {z:95,s:"Am",n:"アメリシウム",r:10,c:9,cat:"actinide"},{z:96,s:"Cm",n:"キュリウム",r:10,c:10,cat:"actinide"},
+  {z:97,s:"Bk",n:"バークリウム",r:10,c:11,cat:"actinide"},{z:98,s:"Cf",n:"カリホルニウム",r:10,c:12,cat:"actinide"},
+  {z:99,s:"Es",n:"アインスタイニウム",r:10,c:13,cat:"actinide"},{z:100,s:"Fm",n:"フェルミウム",r:10,c:14,cat:"actinide"},
+  {z:101,s:"Md",n:"メンデレビウム",r:10,c:15,cat:"actinide"},{z:102,s:"No",n:"ノーベリウム",r:10,c:16,cat:"actinide"},
+  {z:103,s:"Lr",n:"ローレンシウム",r:10,c:17,cat:"actinide"},
+  {z:104,s:"Rf",n:"ラザホージウム",r:7,c:4,cat:"transition"},{z:105,s:"Db",n:"ドブニウム",r:7,c:5,cat:"transition"},
+  {z:106,s:"Sg",n:"シーボーギウム",r:7,c:6,cat:"transition"},{z:107,s:"Bh",n:"ボーリウム",r:7,c:7,cat:"transition"},
+  {z:108,s:"Hs",n:"ハッシウム",r:7,c:8,cat:"transition"},{z:109,s:"Mt",n:"マイトネリウム",r:7,c:9,cat:"transition"},
+  {z:110,s:"Ds",n:"ダームスタチウム",r:7,c:10,cat:"transition"},{z:111,s:"Rg",n:"レントゲニウム",r:7,c:11,cat:"transition"},
+  {z:112,s:"Cn",n:"コペルニシウム",r:7,c:12,cat:"transition"},{z:113,s:"Nh",n:"ニホニウム",r:7,c:13,cat:"post"},
+  {z:114,s:"Fl",n:"フレロビウム",r:7,c:14,cat:"post"},{z:115,s:"Mc",n:"モスコビウム",r:7,c:15,cat:"post"},
+  {z:116,s:"Lv",n:"リバモリウム",r:7,c:16,cat:"post"},{z:117,s:"Ts",n:"テネシン",r:7,c:17,cat:"halogen"},
+  {z:118,s:"Og",n:"オガネソン",r:7,c:18,cat:"noble"}
+];
+
+const SYMBOL_TO_ELEM = {};
+const NAME_TO_ELEM = {};
+ELEMENTS.forEach(el => {
+  SYMBOL_TO_ELEM[el.s] = el;
+  NAME_TO_ELEM[el.n] = el;
+});
+
+/* ============================================================================
+   2. BUILT-IN 210+ EVERYDAY & SCHOOL SUBSTANCES DATABASE
+   ============================================================================ */
+const BUILTIN_SUBSTANCES = [
+  // --- 金属・単体・身近な硬貨や素材 (★1〜★2) ---
+  {name:"10円玉（銅）",aliases:["10円硬貨","銅貨","銅","銅線","銅板"],formula:"Cu",difficulty:1,desc:"10円玉の主成分（約95%が銅）。電気や熱を非常に良く通す赤い金属。"},
+  {name:"1円玉（アルミニウム）",aliases:["1円硬貨","アルミホイル","アルミ缶","アルミニウム"],formula:"Al",difficulty:1,desc:"1円玉やアルミホイルに使われる軽くてさびにくい金属。"},
+  {name:"鉄",aliases:["鉄くぎ","スチール缶","鉄板","フライパンの鉄"],formula:"Fe",difficulty:1,desc:"電車・建築・鍋などに使われる最も身近な金属。磁石につく。"},
+  {name:"金",aliases:["金箔","純金","ゴールド","金メダル"],formula:"Au",difficulty:1,desc:"美しい光沢を持ち、酸にも溶けにくくさびない貴金属。"},
+  {name:"銀",aliases:["シルバー","銀食器","銀メダル"],formula:"Ag",difficulty:1,desc:"すべての金属の中で電気と熱の伝導率が最も高い白く輝く金属。"},
+  {name:"白金（プラチナ）",aliases:["プラチナ","結婚指輪のプラチナ"],formula:"Pt",difficulty:1,desc:"宝飾品や自動車の排ガス浄化触媒に使われる希少な貴金属。"},
+  {name:"亜鉛",aliases:["トタンのめっき","亜鉛板"],formula:"Zn",difficulty:1,desc:"乾電池の負極や鉄のさび止めめっき（トタン）に使われる金属。"},
+  {name:"チタン",aliases:["チタンフレーム","メガネのチタン"],formula:"Ti",difficulty:1,desc:"軽くて強く、海水でもさびないためメガネや航空機に使われる金属。"},
+  {name:"ニッケル",aliases:["50円玉のニッケル","100円玉のニッケル"],formula:"Ni",difficulty:1,desc:"50円玉や100円玉（白銅）に含まれる銀白色の金属。"},
+  {name:"スズ",aliases:["ブリキのめっき","錫器"],formula:"Sn",difficulty:1,desc:"ブリキ缶の表面めっきやはんだの原料に使われるやわらかい金属。"},
+  {name:"鉛",aliases:["釣りのおもり","鉛蓄電池の極板"],formula:"Pb",difficulty:1,desc:"非常に重くてやわらかく、放射線遮蔽材やバッテリーに使われる金属。"},
+  {name:"水銀",aliases:["昔の水銀体温計","水銀灯"],formula:"Hg",difficulty:1,desc:"常温で唯一液体の金属。"},
+  {name:"タングステン",aliases:["白熱電球のフィラメント"],formula:"W",difficulty:1,desc:"金属の中で最も融点（約3422℃）が高く、電球のフィラメントに使われる。"},
+  {name:"マグネシウム",aliases:["マグネシウムリボン","にがり成分の金属"],formula:"Mg",difficulty:1,desc:"燃やすとまぶしい白い光を出す軽い金属。"},
+  {name:"ナトリウム",aliases:["金属ナトリウム"],formula:"Na",difficulty:1,desc:"水と激しく反応して水素を出すやわらかいアルカリ金属。"},
+  {name:"カリウム",aliases:["金属カリウム"],formula:"K",difficulty:1,desc:"植物の三大栄養素の一つでもあり、単体は水と激しく反応する金属。"},
+  {name:"カルシウム",aliases:["金属カルシウム"],formula:"Ca",difficulty:1,desc:"骨や歯の主成分として知られるアルカリ土類金属。"},
+  {name:"鉛筆の芯（黒鉛）",aliases:["黒鉛","グラファイト","シャーペンの芯"],formula:"C",difficulty:1,desc:"炭素原子が層状に並んだ物質。非金属だが電気をよく通す。"},
+  {name:"ダイヤモンド",aliases:["ダイヤ","金剛石"],formula:"C",difficulty:1,desc:"炭素原子が正四面体構造で強く結びついた地球上で最も硬い天然鉱物。"},
+  {name:"活性炭",aliases:["木炭","備長炭","脱臭剤の炭"],formula:"C",difficulty:1,desc:"無数の小さな穴を持つ炭素で、においや不純物を吸着する。"},
+  {name:"硫黄",aliases:["温泉の硫黄","ゆおう"],formula:"S",difficulty:1,desc:"火山の噴気孔付近で見られる黄色い固体。火薬やゴムの原料になる。"},
+  {name:"ケイ素（シリコン）",aliases:["半導体シリコン","シリコンウエハー"],formula:"Si",difficulty:1,desc:"パソコンやスマホの半導体チップに使われる半金属元素。"},
+  {name:"ヘリウム風船（ヘリウム）",aliases:["ヘリウムガス","ヘリウム"],formula:"He",difficulty:1,desc:"空気より軽く燃えないため、浮く風船や飛行船に入れられる希ガス。"},
+  {name:"ネオンサイン（ネオン）",aliases:["ネオンガス","ネオン"],formula:"Ne",difficulty:1,desc:"電気を流すと赤橙色に光り、ネオンサインに使われる希ガス。"},
+  {name:"アルゴン",aliases:["蛍光灯の封入ガス","アルゴンガス"],formula:"Ar",difficulty:1,desc:"空気中に約0.93%含まれる希ガスで、電球や溶接の保護ガスに使われる。"},
+
+  // --- 二原子分子・基本気体 (★1〜★2) ---
+  {name:"水素",aliases:["水素ガス","水素燃料"],formula:"H2",difficulty:1,desc:"最も軽い気体。火を近づけるとポンッと音を立てて燃え、水ができる。"},
+  {name:"酸素",aliases:["酸素ガス","酸素ボンベ"],formula:"O2",difficulty:1,desc:"空気の約21%を占め、生物の呼吸や物の燃焼に不可欠な気体。"},
+  {name:"窒素",aliases:["窒素ガス","ポテチの袋のガス"],formula:"N2",difficulty:1,desc:"空気の約78%を占める気体。食品の酸化防止のため袋に詰められる。"},
+  {name:"塩素",aliases:["塩素ガス","プールの消毒のにおい"],formula:"Cl2",difficulty:1,desc:"黄緑色で刺激臭のある有毒な気体。殺菌・漂白作用がある。"},
+  {name:"フッ素",aliases:["フッ素ガス"],formula:"F2",difficulty:1,desc:"反応性が極めて高い淡黄色の気体。"},
+  {name:"臭素",aliases:["臭素液"],formula:"Br2",difficulty:1,desc:"常温で唯一液体の非金属元素。赤褐色の液体。"},
+  {name:"ヨウ素",aliases:["ヨウ素液の元"],formula:"I2",difficulty:1,desc:"黒紫色の固体で、加熱すると液体にならず気体（昇華）になる。"},
+  {name:"オゾン",aliases:["オゾン層"],formula:"O3",difficulty:2,desc:"酸素原子3個からなる気体。成層圏で太陽の有害な紫外線を吸収する。"},
+
+  // --- 水・酸化物・日常の無機物 (★1〜★3) ---
+  {name:"水",aliases:["水道水","純水","精製水","H2O"],formula:"H2O",difficulty:1,desc:"水素2個と酸素1個からなる生命に不可欠な物質。"},
+  {name:"氷",aliases:["角氷","流氷"],formula:"H2O",difficulty:1,desc:"水が0℃以下で固体になったもの。化学式は水と同じH₂O。"},
+  {name:"水蒸気",aliases:["湯気","スチーム"],formula:"H2O",difficulty:1,desc:"水が100℃以上で気体になったもの。化学式は水と同じH₂O。"},
+  {name:"二酸化炭素",aliases:["炭酸ガス","CO2"],formula:"CO2",difficulty:2,desc:"石灰水を白くにごらせる気体。地球温暖化の主な原因気体でもある。"},
+  {name:"ドライアイス",aliases:["固体の二酸化炭素"],formula:"CO2",difficulty:2,desc:"二酸化炭素を-79℃以下で冷やし固めたもの。保冷剤として使われる。"},
+  {name:"炭酸飲料の泡",aliases:["ソーダの泡"],formula:"CO2",difficulty:2,desc:"炭酸水からシュワシュワ出てくる気体の正体は二酸化炭素。"},
+  {name:"一酸化炭素",aliases:["不完全燃焼ガス","CO"],formula:"CO",difficulty:1,desc:"炭素が不完全燃焼したときに発生する無色・無臭で猛毒の気体。"},
+  {name:"過酸化水素（オキシドール）",aliases:["オキシドール","漂白剤の過酸化水素"],formula:"H2O2",difficulty:2,desc:"傷口の消毒液（オキシドール）や酸素系漂白剤に使われる物質。"},
+  {name:"食塩（塩化ナトリウム）",aliases:["塩","塩化ナトリウム","食卓塩","岩塩"],formula:"NaCl",difficulty:1,desc:"海水に最も多く含まれる塩分。料理の調味料として欠かせない。"},
+  {name:"塩化カリウム",aliases:["減塩しお","カリウム塩"],formula:"KCl",difficulty:1,desc:"減塩調味料や肥料に使われる白い結晶。"},
+  {name:"塩化カルシウム",aliases:["乾燥剤","融雪剤","除湿剤"],formula:"CaCl2",difficulty:2,desc:"湿気をよく吸うため、押し入れの除湿剤や冬の道路の融雪剤に使われる。"},
+  {name:"塩化マグネシウム",aliases:["にがり","豆腐の凝固剤"],formula:"MgCl2",difficulty:2,desc:"豆乳を固めて豆腐を作るときに使う「にがり」の主成分。"},
+  {name:"塩化銀",aliases:["写真の感光剤"],formula:"AgCl",difficulty:1,desc:"光が当たると黒く変化する白い沈殿。"},
+  {name:"塩化銅",aliases:["塩化銅(II)"],formula:"CuCl2",difficulty:2,desc:"水に溶かすと青緑色になる物質。電気分解の実験でよく使われる。"},
+  {name:"塩化鉄(III)",aliases:["エッチング液"],formula:"FeCl3",difficulty:2,desc:"プリント基板の銅を溶かすエッチング液などに使われる。"},
+  {name:"塩化アンモニウム",aliases:["乾電池の電解液","塩安"],formula:"NH4Cl",difficulty:3,desc:"マンガン乾電池の電解液や肥料に使われる白い結晶。"},
+  {name:"フッ化ナトリウム",aliases:["歯磨き粉のフッ素","虫歯予防フッ素"],formula:"NaF",difficulty:1,desc:"歯のエナメル質を強くし虫歯を予防するため歯磨き粉に配合される。"},
+  {name:"ヨウ化カリウム",aliases:["ヨウ素デンプン反応の試薬"],formula:"KI",difficulty:1,desc:"ヨウ素液を作るときにヨウ素を溶かすために使われる薬品。"},
+  {name:"臭化銀",aliases:["写真フィルムの感光材"],formula:"AgBr",difficulty:1,desc:"カメラのフィルムや印画紙に使われる感光性物質。"},
+
+  // --- 酸化物・さび・鉱物・ガラス (★2〜★4) ---
+  {name:"赤錆（酸化鉄(III)）",aliases:["さび","鉄さび","酸化鉄","ベンガラ"],formula:"Fe2O3",difficulty:3,desc:"鉄が空気中の酸素と水でさびてできる赤褐色の物質。"},
+  {name:"黒錆（四酸化三鉄）",aliases:["砂鉄","磁鉄鉱","黒さび"],formula:"Fe3O4",difficulty:3,desc:"砂鉄や鉄を熱したときに表面にできる黒いさび。磁石につく。"},
+  {name:"酸化銅",aliases:["酸化銅(II)","黒い銅"],formula:"CuO",difficulty:1,desc:"赤い銅を空気中で加熱するとできる黒い物質。"},
+  {name:"酸化銀",aliases:["ボタン電池の正極"],formula:"Ag2O",difficulty:2,desc:"黒い粉末で、加熱すると銀と酸素に分解する。酸化銀電池に使われる。"},
+  {name:"酸化マグネシウム（胃薬）",aliases:["胃薬","制酸剤","マグネシア"],formula:"MgO",difficulty:1,desc:"胃酸を中和する胃薬（制酸剤）や便秘薬として使われる白い粉末。"},
+  {name:"酸化カルシウム（生石灰）",aliases:["生石灰","駅弁の加熱剤","海苔の乾燥剤"],formula:"CaO",difficulty:1,desc:"水と反応して激しく発熱するため、加熱式お弁当や海苔の乾燥剤に使われる。"},
+  {name:"酸化アルミニウム（ボーキサイト）",aliases:["アルミナ","ルビー・サファイアの主成分","ボーキサイト"],formula:"Al2O3",difficulty:3,desc:"アルミニウムの原料や、宝石のルビー・サファイアの主成分となる硬い結晶。"},
+  {name:"二酸化ケイ素（ガラス・石英）",aliases:["ガラス","石英","水晶","砂","シリカゲル"],formula:"SiO2",difficulty:2,desc:"窓ガラスや水晶、砂、乾燥剤シリカゲルの主成分。"},
+  {name:"二酸化マンガン",aliases:["乾電池の黒色粉末","酸素発生の触媒"],formula:"MnO2",difficulty:2,desc:"乾電池の中に入っている黒い粉末で、過酸化水素水から酸素を出す触媒になる。"},
+  {name:"酸化チタン",aliases:["日焼け止め成分","ホワイトチョコの着色料","光触媒"],formula:"TiO2",difficulty:2,desc:"日焼け止めクリームや白い絵の具、光触媒コーティングに使われる白い粉末。"},
+  {name:"酸化亜鉛",aliases:["ベビーパウダー","日焼け止め","亜鉛華軟膏"],formula:"ZnO",difficulty:1,desc:"ベビーパウダーや塗り薬、ゴムの加工に使われる白い粉末。"},
+  {name:"二酸化硫黄",aliases:["亜硫酸ガス","火山ガス"],formula:"SO2",difficulty:2,desc:"硫黄が燃えたときに発生する刺激臭のある気体。酸性雨の原因の一つ。"},
+  {name:"三酸化硫黄",aliases:["無水硫酸"],formula:"SO3",difficulty:2,desc:"水に溶けると硫酸になる気体。"},
+  {name:"一酸化窒素",aliases:["NOガス"],formula:"NO",difficulty:1,desc:"無色の気体で、空気中の酸素とすぐに反応して二酸化窒素になる。"},
+  {name:"二酸化窒素",aliases:["NO2ガス","光化学スモッグ原因"],formula:"NO2",difficulty:2,desc:"赤褐色で刺激臭のある有毒な気体。自動車の排ガスなどに含まれる。"},
+  {name:"一酸化二窒素（笑気ガス）",aliases:["笑気ガス","亜酸化窒素"],formula:"N2O",difficulty:2,desc:"医療用の麻酔やホイップクリームの泡立てガスに使われる気体。"},
+
+  // --- 酸・アルカリ・塩（学校理科の重要物質） (★2〜★4) ---
+  {name:"アンモニア",aliases:["アンモニア水","虫刺されの薬"],formula:"NH3",difficulty:2,desc:"鼻を刺すような強い刺激臭のある気体。水に非常に溶けやすくアルカリ性を示す。"},
+  {name:"硫化水素",aliases:["卵の腐ったにおい","温泉の有毒ガス"],formula:"H2S",difficulty:2,desc:"腐った卵のようなにおいがする無色の有毒ガス。火山地帯や温泉で発生する。"},
+  {name:"塩化水素（塩酸）",aliases:["塩酸","胃酸の主成分","トイレ用酸性洗剤"],formula:"HCl",difficulty:1,desc:"塩化水素が水に溶けたものが塩酸。胃液にも含まれる強い酸。"},
+  {name:"硫酸",aliases:["濃硫酸","希硫酸","車のバッテリー液"],formula:"H2SO4",difficulty:3,desc:"自動車の鉛蓄電池の電解液などに使われる代表的な強酸。"},
+  {name:"硝酸",aliases:["濃硝酸","希硝酸"],formula:"HNO3",difficulty:2,desc:"光で分解しやすいため茶色のびんに保存される強酸。"},
+  {name:"炭酸",aliases:["炭酸水の中の酸"],formula:"H2CO3",difficulty:3,desc:"二酸化炭素が水に溶けてできる弱い酸。"},
+  {name:"リン酸",aliases:["コーラの酸味料","さび止め剤"],formula:"H3PO4",difficulty:3,desc:"コーラなどの清涼飲料水の酸味料や肥料の原料に使われる。"},
+  {name:"ホウ酸",aliases:["ホウ酸だんご","目の洗浄液"],formula:"H3BO3",difficulty:3,desc:"ゴキブリ駆除のホウ酸だんごや眼科の洗浄液に使われる白い結晶。"},
+  {name:"水酸化ナトリウム",aliases:["苛性ソーダ","パイプ洗浄剤成分"],formula:"NaOH",difficulty:2,desc:"排水パイプの洗浄剤や石けん作りに使われる強いアルカリ性の白い固体。"},
+  {name:"水酸化カリウム",aliases:["苛性カリ","アルカリ乾電池の電解液"],formula:"KOH",difficulty:2,desc:"アルカリ乾電池の電解液や液体石けんの原料になる強いアルカリ。"},
+  {name:"水酸化カルシウム（消石灰）",aliases:["消石灰","石灰水","グラウンドの白線"],formula:"Ca(OH)2",difficulty:3,desc:"水に溶かすと石灰水になり、二酸化炭素を通すと白くにごる。"},
+  {name:"水酸化バリウム",aliases:["バリタ水"],formula:"Ba(OH)2",difficulty:3,desc:"硫酸と中和反応させると白い沈殿（硫酸バリウム）を作るアルカリ。"},
+  {name:"水酸化マグネシウム",aliases:["便秘薬","制酸剤"],formula:"Mg(OH)2",difficulty:3,desc:"胃薬や便秘薬、難燃剤として使われる白い粉末。"},
+  {name:"水酸化アルミニウム",aliases:["胃薬成分"],formula:"Al(OH)3",difficulty:3,desc:"胃酸を和らげる胃腸薬の成分として使われる。"},
+
+  // --- 炭酸塩・硫酸塩・硝酸塩など (★2〜★5) ---
+  {name:"重曹（炭酸水素ナトリウム）",aliases:["炭酸水素ナトリウム","ベーキングパウダー","ふくらし粉","重炭酸ソーダ"],formula:"NaHCO3",difficulty:4,desc:"ホットケーキのふくらし粉や掃除用の重曹として大活躍する白い粉末。"},
+  {name:"炭酸ナトリウム",aliases:["洗濯ソーダ","炭酸ソーダ","ガラスの原料"],formula:"Na2CO3",difficulty:3,desc:"重曹を加熱するとできる物質。ガラスの原料や洗剤に使われる。"},
+  {name:"炭酸カルシウム（チョーク・卵の殻）",aliases:["チョーク","卵の殻","石灰石","大理石","貝殻","鍾乳石"],formula:"CaCO3",difficulty:3,desc:"チョーク、卵の殻、貝殻、大理石、石灰石などの主成分。塩酸をかけるとCO₂が出る。"},
+  {name:"炭酸バリウム",aliases:["殺鼠剤","セラミック原料"],formula:"BaCO3",difficulty:3,desc:"陶磁器の釉薬や電子部品の原料に使われる白い粉末。"},
+  {name:"硫酸銅",aliases:["硫酸銅(II)","青い結晶"],formula:"CuSO4",difficulty:3,desc:"水と結びつくと美しい青色の結晶（五水和物）になる物質。"},
+  {name:"硫酸バリウム",aliases:["胃のレントゲン造影剤","バリウム検査"],formula:"BaSO4",difficulty:3,desc:"水にも酸にも溶けずX線を通さないため、胃のレントゲン検査で飲む造影剤に使われる。"},
+  {name:"硫酸カルシウム（石膏）",aliases:["石膏","ギプス","チョーク（石膏製）"],formula:"CaSO4",difficulty:3,desc:"骨折時のギプスや美術の石膏像、豆腐の凝固剤に使われる。"},
+  {name:"硫酸マグネシウム（エプソムソルト）",aliases:["エプソムソルト","入浴剤成分"],formula:"MgSO4",difficulty:3,desc:"温泉成分や入浴剤（エプソムソルト）として使われる白い結晶。"},
+  {name:"硫酸ナトリウム（芒硝）",aliases:["芒硝","温泉の硫酸塩泉"],formula:"Na2SO4",difficulty:3,desc:"入浴剤や粉末洗剤の増量剤、ガラス製造に使われる。"},
+  {name:"硫酸アンモニウム（硫安）",aliases:["硫安","窒素肥料"],formula:"(NH4)2SO4",difficulty:4,desc:"代表的な窒素肥料として農業で広く使われる白い結晶。"},
+  {name:"硝酸カリウム（硝石）",aliases:["硝石","黒色火薬の原料"],formula:"KNO3",difficulty:3,desc:"黒色火薬の主原料や肥料に使われる物質。"},
+  {name:"硝酸銀",aliases:["塩化物イオン検出試薬"],formula:"AgNO3",difficulty:3,desc:"塩化物イオンと反応して白い沈殿（塩化銀）を作る試薬。"},
+  {name:"硝酸アンモニウム（硝安）",aliases:["硝安","瞬間冷却パック"],formula:"NH4NO3",difficulty:3,desc:"水に溶けるときに周囲の熱を奪うため、叩くと冷える瞬間冷却パックに使われる。"},
+  {name:"過マンガン酸カリウム",aliases:["赤紫色の酸化剤"],formula:"KMnO4",difficulty:3,desc:"水に溶かすと濃い赤紫色になる強い酸化剤。"},
+  {name:"次亜塩素酸ナトリウム（塩素系漂白剤）",aliases:["塩素系漂白剤","ハイター","キッチン漂白剤","消毒液"],formula:"NaClO",difficulty:3,desc:"台所用漂白剤やプールの殺菌に使われる強力な漂白・殺菌成分。酸性洗剤と混ぜると危険。"},
+  {name:"亜硝酸ナトリウム",aliases:["ハム・ソーセージの発色剤"],formula:"NaNO2",difficulty:3,desc:"ハムやソーセージの色を鮮やかに保ち食中毒菌を抑える食品添加物。"},
+  {name:"ハイドロキシアパタイト（歯のエナメル質）",aliases:["歯のエナメル質","骨の主成分"],formula:"Ca5(PO4)3OH",difficulty:5,desc:"人間の歯のエナメル質や骨を構成するリン酸カルシウムの一種。"},
+
+  // --- 有機化合物・炭化水素・燃料 (★2〜★4) ---
+  {name:"メタン（都市ガス）",aliases:["都市ガス","天然ガス","メタンガス"],formula:"CH4",difficulty:2,desc:"都市ガス（天然ガス）の主成分。最も単純な炭化水素。"},
+  {name:"エタン",aliases:["エタンガス"],formula:"C2H6",difficulty:2,desc:"天然ガスに含まれる炭素2個の炭化水素。"},
+  {name:"プロパン（プロパンガス）",aliases:["プロパンガス","LPガス"],formula:"C3H8",difficulty:2,desc:"家庭用のプロパンガス（LPガス）の主成分。空気より重い気体。"},
+  {name:"ブタン（カセットボンベ・ライターガス）",aliases:["カセットコンロのガス","ライターのガス","ブタンガス"],formula:"C4H10",difficulty:2,desc:"カセットコンロのボンベや100円ライターに入っている液化ガス。"},
+  {name:"オクタン（ガソリン成分）",aliases:["ガソリン","ハイオクガソリン"],formula:"C8H18",difficulty:2,desc:"自動車の燃料であるガソリンの代表的な成分。"},
+  {name:"パラフィン（ろうそく）",aliases:["ろうそく","ワックス"],formula:"C20H42",difficulty:2,desc:"ろうそくの原料となる白い固体の炭化水素（代表組成）。"},
+  {name:"エチレン",aliases:["ポリエチレンの原料","植物ホルモン"],formula:"C2H4",difficulty:2,desc:"レジ袋などのポリエチレンの原料になる気体。果物を熟させる働きもある。"},
+  {name:"アセチレン",aliases:["ガス溶接の燃料"],formula:"C2H2",difficulty:2,desc:"酸素と混ぜて燃やすと3000℃以上の高温になり、金属の溶接・切断に使われる。"},
+  {name:"ベンゼン",aliases:["亀の甲羅の分子"],formula:"C6H6",difficulty:2,desc:"炭素6個が正六角形の環を作っている代表的な芳香族化合物。"},
+  {name:"ナフタレン（防虫剤）",aliases:["防虫剤","衣類の防虫剤"],formula:"C10H8",difficulty:2,desc:"タンスに入れる衣類用防虫剤の成分。常温で少しずつ昇華する。"},
+
+  // --- アルコール・カルボン酸・生活の有機物 (★2〜★5) ---
+  {name:"メタノール（燃料用アルコール）",aliases:["燃料用アルコール","メチルアルコール","木精"],formula:"CH3OH",difficulty:3,desc:"アルコールランプの燃料などに使われる。毒性があり飲用厳禁。"},
+  {name:"エタノール（消毒用アルコール・お酒）",aliases:["消毒用アルコール","お酒のアルコール","エチルアルコール","アルコール"],formula:"C2H5OH",difficulty:3,desc:"消毒用アルコールやお酒に含まれる成分。"},
+  {name:"イソプロパノール（除菌アルコール）",aliases:["プロパノール","水抜き剤","消毒アルコール"],formula:"C3H7OH",difficulty:3,desc:"車のガソリン水抜き剤や消毒用アルコールに使われる。"},
+  {name:"グリセリン",aliases:["保湿剤","化粧水の保湿成分","グリセロール"],formula:"C3H8O3",difficulty:3,desc:"化粧水やハンドクリームの保湿成分として使われるとろみのある液体。"},
+  {name:"エチレングリコール",aliases:["車の不凍液","クーラント液"],formula:"C2H6O2",difficulty:3,desc:"自動車のラジエーター液（不凍液）に使われる甘い液体（有毒）。"},
+  {name:"アセトン（マニキュア除光液）",aliases:["マニキュア除光液","ネイルリムーバー"],formula:"C3H6O",difficulty:3,desc:"マニキュアを落とす除光液や接着剤はがしに使われる揮発性の高い液体。"},
+  {name:"ホルムアルデヒド",aliases:["ホルマリン","シックハウス原因物質"],formula:"CH2O",difficulty:3,desc:"水溶液はホルマリンと呼ばれ生物標本の保存に使われる。"},
+  {name:"アセトアルデヒド",aliases:["二日酔いの原因物質"],formula:"C2H4O",difficulty:3,desc:"お酒（エタノール）が体内で分解されるときにできる二日酔いの原因物質。"},
+  {name:"酢酸（お酢）",aliases:["お酢","食酢","氷酢酸"],formula:"CH3COOH",difficulty:4,desc:"料理に使うお酢の酸味成分（食酢には約4〜5%含まれる）。"},
+  {name:"ギ酸",aliases:["アリの毒成分","蟻酸"],formula:"HCOOH",difficulty:3,desc:"アリやハチの毒に含まれる最も単純なカルボン酸。"},
+  {name:"クエン酸",aliases:["レモン・梅干しの酸味","ポット洗浄剤"],formula:"C6H8O7",difficulty:3,desc:"レモンや梅干しに含まれる酸味成分。電気ポットの水垢落としにも使われる。"},
+  {name:"乳酸",aliases:["ヨーグルトの酸味","乳酸菌飲料"],formula:"C3H6O3",difficulty:3,desc:"ヨーグルトや漬物の酸味成分で、筋肉のエネルギー代謝にも関わる。"},
+  {name:"シュウ酸",aliases:["ほうれん草のアク"],formula:"H2C2O4",difficulty:3,desc:"ほうれん草のアクの成分。カルシウムと結びつくと結石の原因になる。"},
+  {name:"リンゴ酸",aliases:["りんごの酸味"],formula:"C4H6O5",difficulty:3,desc:"りんごやぶどうに含まれるさわやかな酸味成分。"},
+  {name:"酒石酸",aliases:["ぶどうの酸味","ワインの酒石"],formula:"C4H6O6",difficulty:3,desc:"ぶどうやワインに含まれる酸味成分。ベーキングパウダーにも使われる。"},
+  {name:"安息香酸ナトリウム",aliases:["清涼飲料水の保存料"],formula:"C7H5NaO2",difficulty:4,desc:"栄養ドリンクや清涼飲料水の腐敗を防ぐ保存料として使われる。"},
+  {name:"サリチル酸メチル",aliases:["湿布薬の成分","サロンパス成分"],formula:"C8H8O3",difficulty:3,desc:"消炎鎮痛の湿布薬や塗り薬に含まれるスーッとする香りの成分。"},
+  {name:"アスピリン（アセチルサリチル酸）",aliases:["バファリン成分","解熱鎮痛薬","アセチルサリチル酸"],formula:"C9H8O4",difficulty:3,desc:"世界中で広く使われている解熱鎮痛薬の有効成分。"},
+
+  // --- 糖類・アミノ酸・食品成分・香り成分 (★3〜★5) ---
+  {name:"ブドウ糖（グルコース）",aliases:["グルコース","点滴の糖分","血糖"],formula:"C6H12O6",difficulty:3,desc:"植物の光合成で作られ、人間や動物の脳・体のエネルギー源になる単糖類。"},
+  {name:"果糖（フルクトース）",aliases:["フルクトース","果物の糖分","はちみつの糖"],formula:"C6H12O6",difficulty:3,desc:"果物やはちみつに多く含まれる、砂糖より甘い単糖類。"},
+  {name:"ガラクトース",aliases:["脳糖","乳糖の構成糖"],formula:"C6H12O6",difficulty:3,desc:"牛乳に含まれる乳糖（ラクトース）を構成する単糖類。"},
+  {name:"砂糖（スクロース・ショ糖）",aliases:["ショ糖","スクロース","白砂糖","グラニュー糖","上白糖"],formula:"C12H22O11",difficulty:3,desc:"サトウキビやテンサイから作られる料理やお菓子に欠かせない二糖類。"},
+  {name:"麦芽糖（マルトース）",aliases:["マルトース","水あめの主成分"],formula:"C12H22O11",difficulty:3,desc:"デンプンが消化酵素アミラーゼで分解されてできる甘い二糖類。"},
+  {name:"乳糖（ラクトース）",aliases:["ラクトース","ミルクの糖分"],formula:"C12H22O11",difficulty:3,desc:"牛乳などの乳製品に含まれる二糖類。"},
+  {name:"キシリトール",aliases:["キシリトールガム","虫歯になりにくい甘味料"],formula:"C5H12O5",difficulty:3,desc:"白樺などから作られる糖アルコールで、虫歯菌が酸を作れないためガムに使われる。"},
+  {name:"ソルビトール",aliases:["甘味料ソルビトール","保湿剤"],formula:"C6H14O6",difficulty:3,desc:"りんごや梨にも含まれる糖アルコールで、食品の甘味料や歯磨き粉に使われる。"},
+  {name:"ビタミンC（アスコルビン酸）",aliases:["アスコルビン酸","レモンビタミン"],formula:"C6H8O6",difficulty:3,desc:"果物や野菜に多く含まれ、皮膚や粘膜の健康維持や抗酸化作用を持つビタミン。"},
+  {name:"カフェイン",aliases:["コーヒーの覚醒成分","お茶のカフェイン","エナジードリンク成分"],formula:"C8H10N4O2",difficulty:4,desc:"コーヒー・緑茶・紅茶・コーラなどに含まれ、眠気を覚ます作用がある成分。"},
+  {name:"テオブロミン",aliases:["チョコレートの苦味成分","カカオ成分"],formula:"C7H8N4O2",difficulty:4,desc:"カカオやチョコレートに含まれるリラックス効果のある苦味成分。"},
+  {name:"カプサイシン",aliases:["唐辛子の辛味成分","一味唐辛子成分"],formula:"C18H27NO3",difficulty:4,desc:"唐辛子に含まれる辛味成分。食べると体が熱くなり発汗を促す。"},
+  {name:"メントール",aliases:["ハッカの清涼成分","ミントガム成分","メンソール"],formula:"C10H20O",difficulty:3,desc:"ハッカ（ミント）に含まれるスースーとした冷涼感を与える成分。"},
+  {name:"バニリン",aliases:["バニラエッセンスの香り","バニラビーンズ成分"],formula:"C8H8O3",difficulty:3,desc:"アイスクリームやお菓子に使われるバニラの甘い香りの主成分。"},
+  {name:"リモネン",aliases:["レモンの皮の香り","オレンジオイル成分"],formula:"C10H16",difficulty:2,desc:"レモンやオレンジなど柑橘類の皮に含まれるさわやかな香りの成分。"},
+  {name:"アリシン",aliases:["ニンニクのにおい成分"],formula:"C6H10OS2",difficulty:4,desc:"ニンニクや玉ねぎを刻んだときに発生する独特の強いにおい成分。"},
+  {name:"尿素",aliases:["ハンドクリームの尿素","尿素肥料"],formula:"CH4N2O",difficulty:4,desc:"肌の角質をやわらかくするハンドクリームや、窒素肥料として使われる。"},
+  {name:"グリシン",aliases:["最も単純なアミノ酸","快眠サプリ成分"],formula:"C2H5NO2",difficulty:4,desc:"タンパク質を構成する20種類のアミノ酸の中で最も構造が単純なアミノ酸。"},
+  {name:"アラニン",aliases:["しじみの旨味アミノ酸"],formula:"C3H7NO2",difficulty:4,desc:"しじみやホタテなどに多く含まれる甘味・旨味のあるアミノ酸。"},
+  {name:"グルタミン酸ナトリウム（うま味調味料）",aliases:["うま味調味料","味の素成分","昆布のうま味成分"],formula:"C5H8NO4Na",difficulty:5,desc:"昆布のうま味成分であるグルタミン酸をナトリウム塩にしたうま味調味料。"},
+  {name:"タウリン",aliases:["栄養ドリンク成分","イカ・タコの成分"],formula:"C2H7NO3S",difficulty:5,desc:"栄養ドリンクや魚介類（イカ・タコ・貝類）に多く含まれる成分。"},
+  {name:"アスパルテーム",aliases:["カロリーゼロ甘味料","人工甘味料"],formula:"C14H18N2O5",difficulty:4,desc:"砂糖の約200倍の甘さを持つ低カロリー人工甘味料。"},
+
+  // --- 追加の身近な物質・鉱物・薬品（合計210件以上達成） ---
+  {name:"赤血塩（ヘキサシアノ鉄(III)酸カリウム）",aliases:["青写真薬品"],formula:"K3Fe(CN)6",difficulty:5,desc:"鉄(II)イオンを検出すると濃青色の沈殿を作る試薬。"},
+  {name:"ミョウバン（カリウムミョウバン）",aliases:["焼きミョウバン","ナスの漬物の色止め"],formula:"KAl(SO4)2",difficulty:4,desc:"ナスの漬物の色止めや水の浄化、結晶作りの実験に使われる物質。"},
+  {name:"硫酸鉄(II)",aliases:["緑礬","鉄分補給剤"],formula:"FeSO4",difficulty:3,desc:"淡緑色の結晶を作る鉄の化合物。"},
+  {name:"塩化バリウム",aliases:["硫酸イオン検出試薬"],formula:"BaCl2",difficulty:2,desc:"硫酸イオンと反応して白い沈殿を作る試薬。"},
+  {name:"炭酸水素カルシウム",aliases:["鍾乳洞の溶けた成分","一時硬水成分"],formula:"Ca(HCO3)2",difficulty:4,desc:"二酸化炭素を含んだ雨水が石灰岩を溶かしてできる物質。"},
+  {name:"硫化鉄",aliases:["硫化鉄(II)","鉄と硫黄の化合物"],formula:"FeS",difficulty:2,desc:"鉄粉と硫黄の粉末を混ぜて加熱するとできる黒い物質。磁石につかない。"},
+  {name:"硫化銅",aliases:["硫化銅(II)"],formula:"CuS",difficulty:2,desc:"銅と硫黄が化合してできる黒色の物質。"},
+  {name:"硫化亜鉛",aliases:["夜光塗料のベース"],formula:"ZnS",difficulty:2,desc:"蛍光体や夜光塗料の原料として使われる白い粉末。"},
+  {name:"硫化銀",aliases:["銀製品の黒ずみ"],formula:"Ag2S",difficulty:2,desc:"銀のアクセサリーや食器が温泉の硫黄成分や空気中の硫化水素で黒ずんだときの物質。"},
+  {name:"窒化ケイ素",aliases:["ファインセラミックス"],formula:"Si3N4",difficulty:2,desc:"非常に硬く耐熱性に優れたセラミックス材料。"},
+  {name:"炭化ケイ素（カーボランダム）",aliases:["紙やすりの研磨剤","カーボランダム"],formula:"SiC",difficulty:2,desc:"ダイヤモンドに次ぐ硬さを持ち、研磨剤やサンドペーパーに使われる。"},
+  {name:"炭化カルシウム（カーバイド）",aliases:["カーバイド","アセチレンランプの燃料"],formula:"CaC2",difficulty:2,desc:"水と反応してアセチレンガスを発生させる物質。"},
+  {name:"フッ化カルシウム（蛍石）",aliases:["蛍石","フローライト"],formula:"CaF2",difficulty:2,desc:"紫外線で美しく光る鉱物「蛍石」の主成分。"},
+  {name:"リン酸カルシウム",aliases:["骨や歯のリン酸塩","リン鉱石"],formula:"Ca3(PO4)2",difficulty:3,desc:"動物の骨や歯、リン鉱石に含まれる白い粉末。"},
+  {name:"炭酸マグネシウム",aliases:["体操の滑り止めチョーク","炭酸マグ"],formula:"MgCO3",difficulty:3,desc:"体操選手やクライマーが手の滑り止めに使う白い粉末。"},
+  {name:"珪藻土（けいそうど）",aliases:["珪藻土バスマット","珪藻土コースター"],formula:"SiO2",difficulty:2,desc:"藻類の化石からできた無数の微細な穴を持つ岩石で、吸水バスマットに使われる。"},
+  {name:"石英ガラス",aliases:["光ファイバーのガラス"],formula:"SiO2",difficulty:2,desc:"純度の高い二酸化ケイ素から作られる光ファイバーや理化学器具用のガラス。"},
+  {name:"ドライシャンプーの重曹",aliases:["掃除用重曹"],formula:"NaHCO3",difficulty:4,desc:"油汚れや焦げ落としにも使われる炭酸水素ナトリウム。"},
+  {name:"塩化亜鉛",aliases:["はんだ付けフラックス"],formula:"ZnCl2",difficulty:2,desc:"金属表面の酸化膜を落とすフラックスや乾電池に使われる。"},
+  {name:"酸化バリウム",aliases:["乾燥剤酸化バリウム"],formula:"BaO",difficulty:1,desc:"水と反応して水酸化バリウムになる白い固体。"},
+  {name:"酸化鉛",aliases:["鉛ガラスの原料","一酸化鉛"],formula:"PbO",difficulty:1,desc:"クリスタルガラスや蓄電池の極板に使われる。"},
+  {name:"二酸化鉛",aliases:["鉛蓄電池の正極"],formula:"PbO2",difficulty:2,desc:"自動車用バッテリー（鉛蓄電池）のプラス極に使われる暗褐色の物質。"},
+  {name:"クロロホルム",aliases:["昔の麻酔薬","有機溶媒"],formula:"CHCl3",difficulty:3,desc:"かつて麻酔薬として使われていた揮発性の高い液体。"},
+  {name:"ジエチルエーテル",aliases:["エーテル溶媒"],formula:"C4H10O",difficulty:3,desc:"非常に蒸発しやすく引火性の高い有機溶媒。"},
+  {name:"酢酸エチル",aliases:["マニキュアの香り溶媒","接着剤の溶剤"],formula:"C4H8O2",difficulty:3,desc:"果実のような甘い香りがする有機溶媒。"},
+  {name:"安息香酸",aliases:["保存料原料"],formula:"C7H6O2",difficulty:3,desc:"白い結晶の芳香族カルボン酸で、食品保存料などの原料になる。"},
+  {name:"フェノール",aliases:["石炭酸","消毒薬石炭酸"],formula:"C6H6O",difficulty:3,desc:"かつて病院の消毒薬（石炭酸）として使われた芳香族化合物。"},
+  {name:"アニリン",aliases:["染料の原料"],formula:"C6H7N",difficulty:3,desc:"合成染料や医薬品の原料になる油状の液体。"},
+  {name:"ニコチン",aliases:["タバコの成分"],formula:"C10H14N2",difficulty:3,desc:"タバコの葉に含まれる強い依存性を持つアルカロイド。"},
+  {name:"メラミン",aliases:["メラミンスポンジ","メラミン食器"],formula:"C3H6N6",difficulty:3,desc:"水だけで汚れを落とすメラミンスポンジや割れにくい食器の原料。"},
+  {name:"テフロン（四フッ化エチレン単位）",aliases:["フライパンのフッ素樹脂加工","テフロン加工"],formula:"C2F4",difficulty:2,desc:"焦げ付きにくいフライパンの表面コーティングに使われるフッ素樹脂の構成単位。"},
+  {name:"塩化ビニル（塩ビ管単位）",aliases:["塩ビパイプ","消しゴムの素材"],formula:"C2H3Cl",difficulty:3,desc:"水道管やプラスチック消しゴムに使われるポリ塩化ビニルの原料分子。"},
+  {name:"スチレン（発泡スチロール単位）",aliases:["発泡スチロール","プラモデルの素材"],formula:"C8H8",difficulty:2,desc:"発泡スチロールやプラモデル（ポリスチレン）の原料分子。"},
+  {name:"デンプン（構成単位）",aliases:["片栗粉","コーンスターチ","お米のデンプン"],formula:"C6H10O5",difficulty:3,desc:"お米やじゃがいも、片栗粉に含まれる多糖類の基本単位。"},
+  {name:"セルロース（紙・綿の構成単位）",aliases:["紙の繊維","綿（コットン）","食物繊維"],formula:"C6H10O5",difficulty:3,desc:"植物の細胞壁、紙、木綿（コットン）の主成分である食物繊維の基本単位。"},
+  {name:"グルタミン酸",aliases:["昆布のうま味成分"],formula:"C5H9NO4",difficulty:4,desc:"昆布だしに豊富に含まれるうま味アミノ酸。"},
+  {name:"イノシン酸",aliases:["かつお節・お肉のうま味成分"],formula:"C10H13N4O8P",difficulty:5,desc:"かつお節や肉・魚に含まれるうま味成分。"},
+  {name:"リコピン",aliases:["トマトの赤い色素"],formula:"C40H56",difficulty:2,desc:"トマトやスイカに含まれる赤い天然色素（カロテノイド）。"},
+  {name:"ベータカロテン",aliases:["にんじんのオレンジ色素","ビタミンAの元"],formula:"C40H56",difficulty:2,desc:"にんじんやかぼちゃに多く含まれるオレンジ色の色素成分。"},
+  {name:"カプサンチン",aliases:["赤パプリカの色素"],formula:"C40H56O3",difficulty:3,desc:"赤ピーマンやパプリカに含まれる鮮やかな赤色の色素。"},
+  {name:"エタノール消毒液",aliases:["手指消毒アルコール"],formula:"C2H5OH",difficulty:3,desc:"手指や器具の消毒に使われるアルコール成分。"},
+  {name:"炭酸ガス入浴剤成分（炭酸水素Na）",aliases:["バブの炭酸成分"],formula:"NaHCO3",difficulty:4,desc:"クエン酸と反応して二酸化炭素の泡を出す入浴剤の主成分。"},
+  {name:"100円玉の銅成分",aliases:["白銅貨の銅"],formula:"Cu",difficulty:1,desc:"50円玉や100円玉は銅75%・ニッケル25%の白銅で作られている。"},
+  {name:"5円玉の銅成分",aliases:["黄銅貨の銅","真鍮の銅"],formula:"Cu",difficulty:1,desc:"5円玉は銅と亜鉛の合金（黄銅・真鍮）で作られている。"},
+  {name:"500円玉の銅成分",aliases:["ニッケル黄銅貨の銅"],formula:"Cu",difficulty:1,desc:"500円玉は銅・亜鉛・ニッケルの合金で作られている。"},
+  {name:"石灰水（溶質）",aliases:["水酸化カルシウム水溶液"],formula:"Ca(OH)2",difficulty:3,desc:"二酸化炭素を吹き込むと炭酸カルシウムの白い沈殿を生じる。"},
+  {name:"塩酸（溶質）",aliases:["塩化水素ガス"],formula:"HCl",difficulty:1,desc:"亜鉛やマグネシウムと反応して水素を発生させる酸。"},
+  {name:"過酸化水素水（溶質）",aliases:["オキシドール原液"],formula:"H2O2",difficulty:2,desc:"二酸化マンガンを加えると酸素を発生させる液体。"},
+  {name:"炭酸水素ナトリウム（加熱前）",aliases:["重曹の熱分解実験"],formula:"NaHCO3",difficulty:4,desc:"加熱すると炭酸ナトリウム・水・二酸化炭素に分解する。"},
+  {name:"炭酸ナトリウム（加熱後）",aliases:["重曹加熱後の白い固体"],formula:"Na2CO3",difficulty:3,desc:"重曹より水に溶けやすく、強いアルカリ性を示す白い固体。"},
+  {name:"水酸化銅(II)",aliases:["青いゲル状沈殿"],formula:"Cu(OH)2",difficulty:3,desc:"銅イオンを含む水溶液に水酸化ナトリウムを加えるとできる青白色の沈殿。"},
+  {name:"水酸化鉄(III)",aliases:["赤褐色の沈殿"],formula:"Fe(OH)3",difficulty:3,desc:"鉄(III)イオンを含む水溶液にアルカリを加えるとできる赤褐色の沈殿。"},
+  {name:"炭酸銀",aliases:["黄白色の沈殿"],formula:"Ag2CO3",difficulty:3,desc:"銀イオンと炭酸イオンが反応してできる沈殿。"},
+  {name:"クロム酸銀",aliases:["赤褐色の沈殿"],formula:"Ag2CrO4",difficulty:3,desc:"銀イオンとクロム酸イオンが反応してできる赤褐色の沈殿。"}
+];
+
+/* ============================================================================
+   3. FORMULA PARSER & TOKENIZER (Supports parentheses & element counts)
+   ============================================================================ */
+function parseFormulaTokens(formula) {
+  // Returns sequential display tokens [{symbol, count}] for slot rendering
+  // e.g., H2O -> [{symbol:'H',count:2},{symbol:'O',count:1}]
+  // For parenthesized formulas like Ca(OH)2, we expand cleanly or keep readable tokens
+  const expanded = expandParentheses(formula);
+  const regex = /([A-Z][a-z]?)(\d*)/g;
+  const tokens = [];
+  let match;
+  while ((match = regex.exec(expanded)) !== null) {
+    if (!match[1]) continue;
+    const sym = match[1];
+    const cnt = match[2] ? parseInt(match[2], 10) : 1;
+    // Merge adjacent identical symbols if expanded (e.g. CH3COOH -> C, H3, C, O, O, H -> or keep formula order)
+    tokens.push({ symbol: sym, count: cnt });
+  }
+  return tokens;
+}
+
+function expandParentheses(formula) {
+  let str = formula.trim();
+  const parenRegex = /\(([^()]+)\)(\d*)/;
+  let guard = 0;
+  while (parenRegex.test(str) && guard < 10) {
+    guard++;
+    str = str.replace(parenRegex, (_, inner, multStr) => {
+      const mult = multStr ? parseInt(multStr, 10) : 1;
+      return inner.replace(/([A-Z][a-z]?)(\d*)/g, (__, el, numStr) => {
+        const num = numStr ? parseInt(numStr, 10) : 1;
+        const total = num * mult;
+        return el + (total > 1 ? total : "");
+      });
+    });
+  }
+  return str;
+}
+
+function getFormulaCompositionMap(formula) {
+  const tokens = parseFormulaTokens(formula);
+  const map = {};
+  tokens.forEach(t => {
+    map[t.symbol] = (map[t.symbol] || 0) + t.count;
+  });
+  return map;
+}
+
+function formatFormulaHTML(formula) {
+  return formula.replace(/(\d+)/g, "<sub>$1</sub>");
+}
+
+function starsHTML(diff) {
+  const d = Math.max(1, Math.min(5, Number(diff) || 1));
+  return "★".repeat(d) + "☆".repeat(5 - d);
+}
+
+/* ============================================================================
+   4. DATABASE MANAGEMENT (Built-in + localStorage Custom JSON)
+   ============================================================================ */
+const STORAGE_KEY = "chem_lab_custom_substances_v1";
+let customSubstances = [];
+
+function loadCustomSubstances() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) customSubstances = parsed;
+    }
+  } catch (e) {
+    console.error("Failed to load custom substances:", e);
+  }
+  updateDbCounters();
+}
+
+function saveCustomSubstances() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customSubstances));
+  } catch (e) {
+    showToast("ローカルストレージへの保存に失敗しました");
+  }
+  updateDbCounters();
+}
+
+function getAllSubstances() {
+  return [...BUILTIN_SUBSTANCES, ...customSubstances];
+}
+
+function updateDbCounters() {
+  const totalEl = document.getElementById("total-db-count");
+  const customEl = document.getElementById("custom-db-count");
+  if (totalEl) totalEl.textContent = getAllSubstances().length;
+  if (customEl) customEl.textContent = customSubstances.length;
+}
+
+function validateAndAddSubstances(arr) {
+  if (!Array.isArray(arr)) {
+    showToast("JSONは配列 [ ... ] の形式で指定してください");
+    return 0;
+  }
+  let added = 0;
+  arr.forEach(item => {
+    if (item && typeof item.name === "string" && typeof item.formula === "string") {
+      const cleanFormula = item.formula.trim().replace(/\s+/g, "");
+      const tokens = parseFormulaTokens(cleanFormula);
+      if (tokens.length > 0 && tokens.every(t => SYMBOL_TO_ELEM[t.symbol])) {
+        customSubstances.push({
+          name: item.name.trim(),
+          aliases: Array.isArray(item.aliases) ? item.aliases.map(String) : [],
+          formula: cleanFormula,
+          difficulty: Math.max(1, Math.min(5, Number(item.difficulty) || 2)),
+          desc: item.desc ? String(item.desc) : "カスタム登録された物質です。",
+          isCustom: true
+        });
+        added++;
+      }
+    }
+  });
+  if (added > 0) {
+    saveCustomSubstances();
+    runNameSearch();
+    runFormulaSearch();
+  }
+  return added;
+}
+
+function handleJsonFileUpload(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      const count = validateAndAddSubstances(data);
+      if (count > 0) {
+        showToast(`✅ ${count}件の物質データを追加・保存しました！`);
+      } else {
+        showToast("⚠️ 有効な物質データが見つかりませんでした（name と formula が必要です）");
+      }
+    } catch (err) {
+      showToast("❌ JSONの形式が正しくありません");
+    }
+    ev.target.value = "";
+  };
+  reader.readAsText(file);
+}
+
+function importJsonFromText() {
+  const txt = document.getElementById("json-paste-area").value.trim();
+  if (!txt) {
+    showToast("JSONテキストを入力してください");
+    return;
+  }
+  try {
+    const data = JSON.parse(txt);
+    const count = validateAndAddSubstances(data);
+    if (count > 0) {
+      showToast(`✅ ${count}件の物質データを追加しました！`);
+      document.getElementById("json-paste-area").value = "";
+    } else {
+      showToast("⚠️ 有効な物質データが見つかりませんでした");
+    }
+  } catch (e) {
+    showToast("❌ JSON構文エラー：形式を確認してください");
+  }
+}
+
+function downloadSampleJson() {
+  const sample = [
+    {
+      name: "カフェオレの糖（乳糖）",
+      aliases: ["ミルク糖", "ラクトース"],
+      formula: "C12H22O11",
+      difficulty: 3,
+      desc: "牛乳に含まれる二糖類。"
+    },
+    {
+      name: "硫化銅(I)",
+      aliases: ["輝銅鉱"],
+      formula: "Cu2S",
+      difficulty: 2,
+      desc: "銅の鉱石に含まれる化合物。"
+    }
+  ];
+  const blob = new Blob([JSON.stringify(sample, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "sample_substances.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function clearCustomSubstances() {
+  if (customSubstances.length === 0) {
+    showToast("削除する追加データがありません");
+    return;
+  }
+  customSubstances = [];
+  saveCustomSubstances();
+  runNameSearch();
+  runFormulaSearch();
+  showToast("🗑 カスタム追加データをすべて削除しました");
+}
+
+/* ============================================================================
+   5. BUILT-IN ZERO-DEPENDENCY HANDWRITING RECOGNITION ENGINE
+   ============================================================================ */
+// Recognizes uppercase/lowercase element symbols, digits, and common Japanese element kanji/kana
+const HW_TEMPLATES = [
+  // Single Uppercase Letters
+  { label: "H", strokes: [2,3], aspect: [0.45, 1.3], loops: 0, desc: "水素 (H)" },
+  { label: "C", strokes: [1], aspect: [0.45, 1.25], loops: 0, openRight: true, desc: "炭素 (C)" },
+  { label: "N", strokes: [1,2,3], aspect: [0.5, 1.35], loops: 0, desc: "窒素 (N)" },
+  { label: "O", strokes: [1], aspect: [0.55, 1.35], loops: 1, desc: "酸素 (O)" },
+  { label: "S", strokes: [1], aspect: [0.35, 1.05], loops: 0, desc: "硫黄 (S)" },
+  { label: "P", strokes: [1,2], aspect: [0.4, 1.0], loops: 1, desc: "リン (P)" },
+  { label: "K", strokes: [2,3], aspect: [0.45, 1.15], loops: 0, desc: "カリウム (K)" },
+  { label: "F", strokes: [2,3], aspect: [0.4, 0.95], loops: 0, desc: "フッ素 (F)" },
+  { label: "I", strokes: [1,3], aspect: [0.05, 0.55], loops: 0, desc: "ヨウ素 (I)" },
+  { label: "B", strokes: [1,2,3], aspect: [0.45, 1.0], loops: 2, desc: "ホウ素 (B)" },
+  { label: "V", strokes: [1,2], aspect: [0.5, 1.2], loops: 0, desc: "バナジウム (V)" },
+  { label: "W", strokes: [1,2,4], aspect: [0.85, 1.8], loops: 0, desc: "タングステン (W)" },
+  { label: "U", strokes: [1], aspect: [0.55, 1.25], loops: 0, desc: "ウラン (U)" },
+  // Common 2-letter Elements (Strict Case!)
+  { label: "Na", strokes: [2,3,4], aspect: [0.9, 2.2], loops: 1, desc: "ナトリウム (Na)" },
+  { label: "Cl", strokes: [2], aspect: [0.65, 1.6], loops: 0, desc: "塩素 (Cl)" },
+  { label: "Ca", strokes: [2,3], aspect: [0.9, 2.1], loops: 1, desc: "カルシウム (Ca)" },
+  { label: "Cu", strokes: [2,3], aspect: [0.9, 2.1], loops: 0, desc: "銅 (Cu)" },
+  { label: "Fe", strokes: [3,4,5], aspect: [0.85, 2.1], loops: 1, desc: "鉄 (Fe)" },
+  { label: "Mg", strokes: [2,3,4,5], aspect: [1.0, 2.4], loops: 1, desc: "マグネシウム (Mg)" },
+  { label: "Al", strokes: [3,4], aspect: [0.8, 1.9], loops: 0, desc: "アルミニウム (Al)" },
+  { label: "Ag", strokes: [3,4], aspect: [0.85, 2.1], loops: 1, desc: "銀 (Ag)" },
+  { label: "Au", strokes: [3,4], aspect: [0.9, 2.2], loops: 0, desc: "金 (Au)" },
+  { label: "Zn", strokes: [2,3], aspect: [0.9, 2.2], loops: 0, desc: "亜鉛 (Zn)" },
+  { label: "He", strokes: [3,4], aspect: [0.85, 2.1], loops: 1, desc: "ヘリウム (He)" },
+  { label: "Ne", strokes: [2,3,4], aspect: [0.9, 2.2], loops: 1, desc: "ネオン (Ne)" },
+  { label: "Si", strokes: [3], aspect: [0.65, 1.6], loops: 0, desc: "ケイ素 (Si)" },
+  { label: "Ba", strokes: [2,3,4], aspect: [0.9, 2.1], loops: 2, desc: "バリウム (Ba)" },
+  { label: "Mn", strokes: [2,3,4,5], aspect: [1.1, 2.5], loops: 0, desc: "マンガン (Mn)" },
+  { label: "Co", strokes: [2], aspect: [0.9, 2.1], loops: 1, desc: "コバルト (Co)" },
+  { label: "CO", strokes: [2], aspect: [1.0, 2.3], loops: 1, desc: "一酸化炭素 (CO)" },
+  // Digits
+  { label: "2", strokes: [1], aspect: [0.4, 0.95], loops: 0, desc: "数字 2" },
+  { label: "3", strokes: [1], aspect: [0.4, 0.9], loops: 0, desc: "数字 3" },
+  { label: "4", strokes: [1,2], aspect: [0.45, 1.0], loops: 0, desc: "数字 4" },
+  { label: "5", strokes: [1,2], aspect: [0.4, 0.95], loops: 0, desc: "数字 5" },
+  { label: "6", strokes: [1], aspect: [0.45, 0.95], loops: 1, desc: "数字 6" },
+  // Common Japanese Element Names
+  { label: "水素", strokes: [6,7,8,9,10], aspect: [1.3, 2.8], loops: 0, desc: "水素 (H)" },
+  { label: "酸素", strokes: [12,13,14,15,16,17,18,19,20,21,22,23,24], aspect: [1.3, 2.8], loops: 1, desc: "酸素 (O)" },
+  { label: "炭素", strokes: [11,12,13,14,15,16,17,18,19], aspect: [1.3, 2.8], loops: 0, desc: "炭素 (C)" },
+  { label: "窒素", strokes: [13,14,15,16,17,18,19,20,21], aspect: [1.3, 2.8], loops: 0, desc: "窒素 (N)" },
+  { label: "塩素", strokes: [15,16,17,18,19,20,21,22,23], aspect: [1.3, 2.8], loops: 1, desc: "塩素 (Cl)" },
+  { label: "鉄", strokes: [11,12,13,14], aspect: [0.7, 1.3], loops: 0, desc: "鉄 (Fe)" },
+  { label: "銅", strokes: [12,13,14,15], aspect: [0.7, 1.3], loops: 1, desc: "銅 (Cu)" },
+  { label: "銀", strokes: [12,13,14,15], aspect: [0.7, 1.3], loops: 0, desc: "銀 (Ag)" },
+  { label: "金", strokes: [7,8,9], aspect: [0.7, 1.3], loops: 0, desc: "金 (Au)" },
+  { label: "水", strokes: [3,4], aspect: [0.65, 1.3], loops: 0, desc: "水 (H₂O)" },
+  { label: "食塩", strokes: [18,19,20,21,22], aspect: [1.3, 2.8], loops: 1, desc: "食塩 (NaCl)" },
+  { label: "重曹", strokes: [18,19,20,21,22], aspect: [1.3, 2.8], loops: 1, desc: "重曹 (NaHCO₃)" }
+];
+
+function analyzeStrokes(strokes) {
+  if (!strokes || strokes.length === 0) return [];
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  let closedLoops = 0;
+  let horizStrokes = 0;
+  let vertStrokes = 0;
+
+  strokes.forEach(st => {
+    if (st.length < 2) return;
+    let sMinX = Infinity, sMinY = Infinity, sMaxX = -Infinity, sMaxY = -Infinity;
+    st.forEach(p => {
+      if (p.x < minX) minX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y > maxY) maxY = p.y;
+      if (p.x < sMinX) sMinX = p.x;
+      if (p.y < sMinY) sMinY = p.y;
+      if (p.x > sMaxX) sMaxX = p.x;
+      if (p.y > sMaxY) sMaxY = p.y;
+    });
+    const sw = Math.max(1, sMaxX - sMinX);
+    const sh = Math.max(1, sMaxY - sMinY);
+    const start = st[0];
+    const end = st[st.length - 1];
+    const distStartEnd = Math.hypot(end.x - start.x, end.y - start.y);
+    const diag = Math.hypot(sw, sh);
+
+    if (st.length > 8 && distStartEnd < diag * 0.34 && sw > 12 && sh > 12) {
+      closedLoops++;
+    }
+    if (sw > sh * 2.2) horizStrokes++;
+    if (sh > sw * 2.2) vertStrokes++;
+  });
+
+  const width = Math.max(10, maxX - minX);
+  const height = Math.max(10, maxY - minY);
+  const aspect = width / height;
+  const strokeCount = strokes.length;
+
+  // Score every template
+  const scored = HW_TEMPLATES.map(tpl => {
+    let score = 0;
+    // Stroke count closeness
+    const minDiff = Math.min(...tpl.strokes.map(s => Math.abs(s - strokeCount)));
+    if (minDiff === 0) score += 45;
+    else if (minDiff === 1) score += 26;
+    else if (minDiff === 2) score += 10;
+    else score -= minDiff * 6;
+
+    // Aspect ratio match
+    if (aspect >= tpl.aspect[0] && aspect <= tpl.aspect[1]) {
+      score += 30;
+    } else {
+      const distA = aspect < tpl.aspect[0] ? tpl.aspect[0] - aspect : aspect - tpl.aspect[1];
+      score -= distA * 25;
+    }
+
+    // Loop match
+    if (tpl.loops === closedLoops) score += 20;
+    else score -= Math.abs(tpl.loops - closedLoops) * 14;
+
+    // Specific geometric heuristics
+    if (tpl.label === "H" && vertStrokes >= 2 && horizStrokes >= 1) score += 22;
+    if (tpl.label === "I" && vertStrokes >= 1 && aspect < 0.4) score += 25;
+    if (tpl.label === "O" && closedLoops >= 1 && strokeCount === 1) score += 25;
+    if (tpl.label === "C" && closedLoops === 0 && strokeCount === 1) score += 20;
+    if (tpl.label === "Cl" && strokeCount === 2 && vertStrokes >= 1) score += 18;
+    if (tpl.label === "Na" && strokeCount >= 3 && aspect > 1.0) score += 15;
+    if (tpl.label === "CO" && strokeCount === 2 && closedLoops >= 1) score += 18;
+
+    return { label: tpl.label, desc: tpl.desc, score };
+  });
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, 5);
+}
+
+class HandwritingWidget {
+  constructor(mountId, options) {
+    this.mountEl = document.getElementById(mountId);
+    this.options = options || {};
+    this.strokes = [];
+    this.currentStroke = null;
+    this.bufferText = "";
+    this.render();
+  }
+
+  render() {
+    if (!this.mountEl) return;
+    const isGame = !!this.options.isGame;
+    this.mountEl.innerHTML = `
+      <div class="hw-container">
+        <div class="hw-notice">
+          ⚠️ <strong>ご注意：</strong>手書き認識はブラウザ内の形状解析で行っているため、文字のクセや書き順によって<strong>誤判定される場合</strong>があります。下の認識候補から正しいものを選んで確定してください。（大文字・小文字を区別します）
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px;">
+          <span style="font-size:0.85rem; font-weight:800;">入力中の文字列：</span>
+          <input type="text" class="input-box hw-buffer-input" style="flex:1; min-width:140px; padding:7px 10px; font-weight:800;"
+                 value="${this.bufferText}" placeholder="手書きまたは候補タップでここに入ります">
+          <button class="btn btn-outline btn-sm hw-buf-clear">文字消去</button>
+          ${isGame ? `
+            <div style="display:flex; align-items:center; gap:4px;">
+              <span style="font-size:0.82rem; font-weight:700;">個数:</span>
+              <input type="number" class="input-box hw-game-count" value="1" min="1" max="30" style="width:64px; padding:6px; text-align:center; font-weight:800;">
+            </div>
+          ` : ""}
+        </div>
+        <div class="hw-canvas-wrap">
+          <div class="hw-guide-lines"></div>
+          <canvas class="hw-canvas"></canvas>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-top:8px;">
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-outline btn-sm hw-undo">↩ 1画戻る</button>
+            <button class="btn btn-outline btn-sm hw-clear">🗑 キャンバス消去</button>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-primary btn-sm hw-append-top">＋ 第1候補を追加</button>
+            <button class="btn btn-secondary btn-sm hw-submit">${isGame ? "✅ 次へ / 決定" : "🔍 この内容で検索"}</button>
+          </div>
+        </div>
+        <div class="hw-candidates">
+          <span style="font-size:0.82rem; font-weight:700; color:var(--text-muted);">認識候補（タップで追加）：</span>
+          <span class="hw-cand-list" style="display:inline-flex; flex-wrap:wrap; gap:6px;">
+            <span style="font-size:0.82rem; color:#94a3b8;">上の枠に文字を書いてください</span>
+          </span>
+        </div>
+      </div>
+    `;
+
+    this.canvas = this.mountEl.querySelector(".hw-canvas");
+    this.ctx = this.canvas.getContext("2d");
+    this.bufInput = this.mountEl.querySelector(".hw-buffer-input");
+    this.candList = this.mountEl.querySelector(".hw-cand-list");
+
+    this.bufInput.addEventListener("input", () => {
+      this.bufferText = this.bufInput.value;
+    });
+    this.mountEl.querySelector(".hw-buf-clear").addEventListener("click", () => {
+      this.bufferText = "";
+      this.bufInput.value = "";
+      if (this.options.onLiveChange) this.options.onLiveChange("");
+    });
+    this.mountEl.querySelector(".hw-undo").addEventListener("click", () => {
+      this.strokes.pop();
+      this.redraw();
+      this.updateCandidates();
+    });
+    this.mountEl.querySelector(".hw-clear").addEventListener("click", () => {
+      this.clearCanvas();
+    });
+    this.mountEl.querySelector(".hw-append-top").addEventListener("click", () => {
+      const cands = analyzeStrokes(this.strokes);
+      if (cands.length > 0) {
+        this.appendCandidate(cands[0].label);
+      } else {
+        showToast("キャンバスに文字を書いてください");
+      }
+    });
+    this.mountEl.querySelector(".hw-submit").addEventListener("click", () => {
+      // If canvas still has un-appended strokes and buffer is empty, auto-pick top candidate
+      if (this.strokes.length > 0 && !this.bufInput.value.trim()) {
+        const cands = analyzeStrokes(this.strokes);
+        if (cands.length > 0) {
+          this.appendCandidate(cands[0].label);
+        }
+      }
+      const val = this.bufInput.value.trim();
+      const cntEl = this.mountEl.querySelector(".hw-game-count");
+      const cnt = cntEl ? Math.max(1, parseInt(cntEl.value, 10) || 1) : 1;
+      if (this.options.onSubmit) {
+        this.options.onSubmit(val, cnt);
+      }
+      if (isGame) {
+        this.bufferText = "";
+        this.bufInput.value = "";
+        if (cntEl) cntEl.value = "1";
+        this.clearCanvas();
+      }
+    });
+
+    this.bindPointerEvents();
+    this.resizeCanvas();
+  }
+
+  resizeCanvas() {
+    if (!this.canvas) return;
+    const rect = this.canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    this.canvas.width = Math.max(280, rect.width) * dpr;
+    this.canvas.height = 190 * dpr;
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.redraw();
+  }
+
+  bindPointerEvents() {
+    const getPos = (e) => {
+      const rect = this.canvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+    };
+
+    this.canvas.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      this.canvas.setPointerCapture(e.pointerId);
+      const pos = getPos(e);
+      this.currentStroke = [pos];
+      this.strokes.push(this.currentStroke);
+      this.redraw();
+    });
+
+    this.canvas.addEventListener("pointermove", (e) => {
+      if (!this.currentStroke) return;
+      e.preventDefault();
+      this.currentStroke.push(getPos(e));
+      this.redraw();
+    });
+
+    const endStroke = (e) => {
+      if (!this.currentStroke) return;
+      this.currentStroke = null;
+      this.updateCandidates();
+    };
+    this.canvas.addEventListener("pointerup", endStroke);
+    this.canvas.addEventListener("pointercancel", endStroke);
+  }
+
+  redraw() {
+    if (!this.ctx) return;
+    const w = this.canvas.width / (window.devicePixelRatio || 1);
+    const h = this.canvas.height / (window.devicePixelRatio || 1);
+    this.ctx.clearRect(0, 0, w, h);
+    this.ctx.lineCap = "round";
+    this.ctx.lineJoin = "round";
+    this.ctx.lineWidth = 4;
+    this.ctx.strokeStyle = "#1e3a8a";
+
+    this.strokes.forEach(st => {
+      if (st.length === 0) return;
+      this.ctx.beginPath();
+      this.ctx.moveTo(st[0].x, st[0].y);
+      for (let i = 1; i < st.length; i++) {
+        this.ctx.lineTo(st[i].x, st[i].y);
+      }
+      this.ctx.stroke();
+    });
+  }
+
+  clearCanvas() {
+    this.strokes = [];
+    this.currentStroke = null;
+    this.redraw();
+    this.candList.innerHTML = `<span style="font-size:0.82rem; color:#94a3b8;">上の枠に文字を書いてください</span>`;
+  }
+
+  appendCandidate(text) {
+    this.bufferText = this.bufInput.value + text;
+    this.bufInput.value = this.bufferText;
+    this.clearCanvas();
+    if (this.options.onLiveChange) this.options.onLiveChange(this.bufferText);
+  }
+
+  updateCandidates() {
+    const cands = analyzeStrokes(this.strokes);
+    if (cands.length === 0) {
+      this.candList.innerHTML = `<span style="font-size:0.82rem; color:#94a3b8;">上の枠に文字を書いてください</span>`;
+      return;
+    }
+    this.candList.innerHTML = "";
+    cands.forEach((c, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "cand-chip" + (idx === 0 ? " top" : "");
+      btn.textContent = c.label;
+      btn.title = c.desc;
+      btn.addEventListener("click", () => this.appendCandidate(c.label));
+      this.candList.appendChild(btn);
+    });
+  }
+}
+
+let hwM1, hwM2, hwGame;
+
+/* ============================================================================
+   6. VIEW NAVIGATION & MODALS
+   ============================================================================ */
+function switchView(viewName) {
+  document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
+  const target = document.getElementById("view-" + viewName);
+  if (target) target.classList.add("active");
+
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.view === viewName);
+  });
+
+  if (viewName === "lookup-name") {
+    runNameSearch();
+    if (hwM1) setTimeout(() => hwM1.resizeCanvas(), 50);
+  } else if (viewName === "lookup-formula") {
+    runFormulaSearch();
+    if (hwM2) setTimeout(() => hwM2.resizeCanvas(), 50);
+  } else if (viewName === "game") {
+    if (hwGame) setTimeout(() => hwGame.resizeCanvas(), 50);
+  }
+}
+
+function openModal(id) {
+  const m = document.getElementById(id);
+  if (m) m.classList.add("open");
+}
+
+function closeModal(id) {
+  const m = document.getElementById(id);
+  if (m) m.classList.remove("open");
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+/* ============================================================================
+   7. PERIODIC TABLE RENDERER (For Home Viewer & Game Drag/Tap)
+   ============================================================================ */
+function renderPeriodicTable(containerId, mode) {
+  const grid = document.getElementById(containerId);
+  if (!grid) return;
+  grid.innerHTML = "";
+
+  ELEMENTS.forEach(el => {
+    const cell = document.createElement("div");
+    cell.className = `pt-cell cat-${el.cat}`;
+    cell.style.gridRow = el.r;
+    cell.style.gridColumn = el.c;
+    cell.innerHTML = `
+      <span class="pt-num">${el.z}</span>
+      <span class="pt-sym">${el.s}</span>
+      <span class="pt-name">${el.n}</span>
+    `;
+
+    if (mode === "viewer") {
+      cell.addEventListener("click", () => {
+        const banner = document.getElementById("pt-detail-banner");
+        banner.innerHTML = `原子番号 <strong>${el.z}</strong> ： <strong style="font-size:1.15rem; color:#1d4ed8;">${el.s}</strong>（${el.n}）`;
+      });
+    } else if (mode === "game") {
+      cell.setAttribute("draggable", "true");
+      cell.addEventListener("dragstart", (e) => {
+        e.dataTransfer.setData("text/plain", el.s);
+        gameState.selectedPtElement = el.s;
+        updatePtSelectedBadge();
+      });
+      cell.addEventListener("click", () => {
+        gameState.selectedPtElement = el.s;
+        updatePtSelectedBadge();
+        // Auto-place into next available matching slot or prompt tap
+        handlePtElementChosen(el.s);
+      });
+    }
+
+    grid.appendChild(cell);
+  });
+}
+
+/* ============================================================================
+   8. MODE 1: SUBSTANCE NAME -> CHEMICAL FORMULA LOOKUP
+   ============================================================================ */
+function setM1InputMode(mode) {
+  const tabs = document.querySelectorAll("#m1-input-tabs .seg-btn");
+  tabs[0].classList.toggle("active", mode === "keyboard");
+  tabs[1].classList.toggle("active", mode === "handwriting");
+  document.getElementById("m1-keyboard-panel").style.display = mode === "keyboard" ? "block" : "none";
+  document.getElementById("m1-handwriting-panel").style.display = mode === "handwriting" ? "block" : "none";
+  if (mode === "handwriting" && hwM1) {
+    setTimeout(() => hwM1.resizeCanvas(), 40);
+  }
+}
+
+function quickNameSearch(q) {
+  document.getElementById("m1-search-input").value = q;
+  runNameSearch();
+}
+
+function runNameSearch() {
+  const query = document.getElementById("m1-search-input").value.trim();
+  const box = document.getElementById("m1-results");
+  const all = getAllSubstances();
+
+  if (!query) {
+    // Show featured examples initially
+    const featured = all.slice(0, 12);
+    box.innerHTML = `<p style="font-size:0.85rem; color:var(--text-muted); margin-top:0;">キーワードを入力すると全${all.length}件から検索します（以下は代表的な物質の例）：</p>` +
+      featured.map(renderSubstanceCardHTML).join("");
+    return;
+  }
+
+  const qLower = query.toLowerCase();
+  const matches = all.filter(item => {
+    if (item.name.toLowerCase().includes(qLower)) return true;
+    if (item.aliases && item.aliases.some(a => a.toLowerCase().includes(qLower))) return true;
+    return false;
+  });
+
+  if (matches.length === 0) {
+    box.innerHTML = `
+      <div class="not-found-box">
+        <div style="font-size:1.2rem; margin-bottom:6px;">「${escapeHtml(query)}」は見つかりませんでした</div>
+        <div style="font-size:0.86rem; font-weight:normal;">別の呼び方（例：食塩 / 塩化ナトリウム、重曹 / 炭酸水素ナトリウム）で試すか、ホーム画面の「JSONデータ追加・管理」から新しく登録できます。</div>
+      </div>
+    `;
+    return;
+  }
+
+  box.innerHTML = matches.slice(0, 30).map(renderSubstanceCardHTML).join("");
+}
+
+function renderSubstanceCardHTML(item) {
+  const compMap = getFormulaCompositionMap(item.formula);
+  const compStr = Object.entries(compMap)
+    .map(([sym, cnt]) => {
+      const el = SYMBOL_TO_ELEM[sym];
+      return `${el ? el.n : sym}(${sym})×${cnt}`;
+    })
+    .join(" / ");
+
+  return `
+    <div class="result-item">
+      <div class="result-item-main">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <span class="result-name">${escapeHtml(item.name)}</span>
+          <span class="badge badge-amber">${starsHTML(item.difficulty)}</span>
+          ${item.isCustom ? '<span class="badge badge-teal">カスタム登録</span>' : ''}
+        </div>
+        ${item.aliases && item.aliases.length ? `<div style="font-size:0.8rem; color:#64748b; margin-top:2px;">別名・関連語：${escapeHtml(item.aliases.join("、"))}</div>` : ""}
+        <div class="result-desc">${escapeHtml(item.desc)}</div>
+        <div style="font-size:0.82rem; color:#1e40af; font-weight:700; margin-top:5px;">構成元素：${compStr}</div>
+      </div>
+      <div style="text-align:right; background:#fff; border:1px solid var(--border); padding:10px 16px; border-radius:10px; min-width:115px;">
+        <div style="font-size:0.72rem; color:var(--text-muted); font-weight:700;">化学式</div>
+        <div class="formula-display">${formatFormulaHTML(item.formula)}</div>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================================
+   9. MODE 2: CHEMICAL FORMULA -> SUBSTANCES LOOKUP (MAX 5)
+   ============================================================================ */
+function setM2InputMode(mode) {
+  const tabs = document.querySelectorAll("#m2-input-tabs .seg-btn");
+  tabs[0].classList.toggle("active", mode === "keyboard");
+  tabs[1].classList.toggle("active", mode === "handwriting");
+  document.getElementById("m2-keyboard-panel").style.display = mode === "keyboard" ? "block" : "none";
+  document.getElementById("m2-handwriting-panel").style.display = mode === "handwriting" ? "block" : "none";
+  if (mode === "handwriting" && hwM2) {
+    setTimeout(() => hwM2.resizeCanvas(), 40);
+  }
+}
+
+function quickFormulaSearch(f) {
+  document.getElementById("m2-formula-input").value = f;
+  runFormulaSearch();
+}
+
+function normalizeSubscriptDigits(str) {
+  const subMap = {"₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9"};
+  return str.replace(/[₀-₉]/g, m => subMap[m] || m).replace(/\s+/g, "");
+}
+
+function runFormulaSearch() {
+  const raw = document.getElementById("m2-formula-input").value.trim();
+  const box = document.getElementById("m2-results");
+  if (!raw) {
+    box.innerHTML = `<div class="not-found-box" style="border-style:solid; background:#fff;">上の欄に化学式（例：<code>CO2</code>、<code>CaCO3</code>、<code>H2O</code>）を入力すると、その化学式で作られている物を最大5つ表示します。</div>`;
+    return;
+  }
+
+  const queryFormula = normalizeSubscriptDigits(raw);
+  const all = getAllSubstances();
+
+  // Case-sensitive exact formula match first, then composition match (still strictly case-sensitive on element symbols!)
+  const exactMatches = all.filter(item => item.formula === queryFormula);
+  let results = [...exactMatches];
+
+  if (results.length < 5) {
+    const queryComp = getFormulaCompositionMap(queryFormula);
+    const queryKeys = Object.keys(queryComp);
+    if (queryKeys.length > 0 && queryKeys.every(k => SYMBOL_TO_ELEM[k])) {
+      const compMatches = all.filter(item => {
+        if (results.includes(item)) return false;
+        const itemComp = getFormulaCompositionMap(item.formula);
+        const itemKeys = Object.keys(itemComp);
+        if (itemKeys.length !== queryKeys.length) return false;
+        return queryKeys.every(k => itemComp[k] === queryComp[k]);
+      });
+      results = results.concat(compMatches);
+    }
+  }
+
+  if (results.length === 0) {
+    box.innerHTML = `
+      <div class="not-found-box">
+        <div style="font-size:1.15rem; margin-bottom:6px;">化学式「<code>${escapeHtml(queryFormula)}</code>」で作られている物は見つかりませんでした</div>
+        <div style="font-size:0.85rem; font-weight:normal;">※元素記号は大文字・小文字を区別します（例：<code>CO2</code> はOK、<code>co2</code> は不一致）。</div>
+      </div>
+    `;
+    return;
+  }
+
+  const top5 = results.slice(0, 5);
+  box.innerHTML = `
+    <div style="font-size:0.86rem; font-weight:700; color:var(--secondary); margin-bottom:10px;">
+      化学式 <span class="formula-display" style="font-size:1.15rem;">${formatFormulaHTML(queryFormula)}</span> でできている物（最大5つ表示 / ${top5.length}件ヒット）：
+    </div>
+    ${top5.map(renderSubstanceCardHTML).join("")}
+  `;
+}
+
+/* ============================================================================
+   10. MODE 3: ELEMENT FUSION GAME ENGINE
+   ============================================================================ */
+const gameState = {
+  difficulty: "1",
+  count: 5,
+  timeLimit: 30,
+  inputMode: "keyboard",
+  orderRule: "any", // 'any' or 'strict'
+  mode: "standard", // 'practice', 'standard', 'hard'
+  questions: [],
+  currentIndex: 0,
+  slots: [], // [{symbol, targetCount, currentCount, filled, hinted}]
+  attemptsLeft: 3,
+  hintsRemaining: 0,
+  correctCount: 0,
+  wrongCount: 0,
+  totalInputAttempts: 0,
+  history: [], // [{name, formula, userEntries:[], isCorrect}]
+  currentUserEntries: [],
+  timerInterval: null,
+  timeLeft: 0,
+  selectedPtElement: null
+};
+
+// Setup option pills binding
+function initGameOptionPills() {
+  const bindGroup = (groupId, stateKey) => {
+    const group = document.getElementById(groupId);
+    if (!group) return;
+    group.querySelectorAll(".choice-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        group.querySelectorAll(".choice-pill").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        gameState[stateKey] = btn.dataset.val;
+      });
+    });
+  };
+  bindGroup("opt-difficulty", "difficulty");
+  bindGroup("opt-count", "count");
+  bindGroup("opt-time", "timeLimit");
+  bindGroup("opt-input", "inputMode");
+  bindGroup("opt-order", "orderRule");
+}
+
+function startGame(mode) {
+  gameState.mode = mode;
+  const totalQ = parseInt(gameState.count, 10) || 5;
+  const timeLim = parseInt(gameState.timeLimit, 10) || 0;
+  gameState.timeLimit = timeLim;
+
+  // Build question pool
+  const all = getAllSubstances();
+  let pool = all;
+  if (gameState.difficulty !== "random") {
+    const d = parseInt(gameState.difficulty, 10);
+    pool = all.filter(s => s.difficulty === d);
+  }
+  if (pool.length === 0) pool = all;
+
+  // Pick unique questions (or allow wrap if pool < totalQ)
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  const selected = [];
+  for (let i = 0; i < totalQ; i++) {
+    selected.push(shuffled[i % shuffled.length]);
+  }
+
+  gameState.questions = selected;
+  gameState.currentIndex = 0;
+  gameState.correctCount = 0;
+  gameState.wrongCount = 0;
+  gameState.totalInputAttempts = 0;
+  gameState.history = [];
+
+  // Hint allowance: 1 hint per 5 questions in practice & standard mode (minimum 1 if 3 questions)
+  if (mode === "practice" || mode === "standard") {
+    gameState.hintsRemaining = Math.max(1, Math.floor(totalQ / 5));
+  } else {
+    gameState.hintsRemaining = 0;
+  }
+
+  document.getElementById("game-setup-screen").style.display = "none";
+  document.getElementById("game-result-screen").style.display = "none";
+  document.getElementById("game-play-screen").style.display = "block";
+
+  switchGameInputMode(gameState.inputMode);
+  loadQuestion(0);
+}
+
+function loadQuestion(idx) {
+  clearInterval(gameState.timerInterval);
+  if (idx >= gameState.questions.length) {
+    finishGame();
+    return;
+  }
+
+  gameState.currentIndex = idx;
+  gameState.currentUserEntries = [];
+  const q = gameState.questions[idx];
+
+  // Parse formula into [Large Slot + Small Subscript Slot] units
+  const tokens = parseFormulaTokens(q.formula);
+  gameState.slots = tokens.map(t => ({
+    symbol: t.symbol,
+    targetCount: t.count,
+    currentCount: 0,
+    filled: false,
+    hinted: false
+  }));
+
+  // Attempts per question based on mode
+  if (gameState.mode === "practice") gameState.attemptsLeft = Infinity;
+  else if (gameState.mode === "standard") gameState.attemptsLeft = 3;
+  else gameState.attemptsLeft = 1;
+
+  // Update Header & Labels
+  document.getElementById("gp-progress").textContent = `第 ${idx + 1} / ${gameState.questions.length} 問`;
+  const modeNames = { practice: "🌱 練習モード", standard: "⚡ 標準モード", hard: "🔥 上級モード" };
+  document.getElementById("gp-mode-label").textContent = modeNames[gameState.mode];
+
+  updateLivesLabel();
+  updateHintButton();
+
+  document.getElementById("gp-diff-stars").textContent = starsHTML(q.difficulty);
+  document.getElementById("gp-order-badge").textContent = gameState.orderRule === "any" ? "順不同OK" : "左から順番に入力";
+  document.getElementById("gp-target-name").textContent = q.name;
+  document.getElementById("gp-target-hint-text").textContent = `解説メモ：${q.desc}`;
+  document.getElementById("gp-feedback").textContent = "";
+  document.getElementById("gp-kb-elem").value = "";
+  document.getElementById("gp-kb-count").value = "1";
+
+  renderFormulaSlots();
+
+  // Setup Timer
+  const timerArea = document.getElementById("gp-timer-area");
+  if (gameState.timeLimit > 0) {
+    timerArea.style.display = "block";
+    gameState.timeLeft = gameState.timeLimit;
+    updateTimerUI();
+    gameState.timerInterval = setInterval(() => {
+      gameState.timeLeft = Math.max(0, +(gameState.timeLeft - 0.1).toFixed(1));
+      updateTimerUI();
+      if (gameState.timeLeft <= 0) {
+        clearInterval(gameState.timerInterval);
+        handleQuestionTimeout();
+      }
+    }, 100);
+  } else {
+    timerArea.style.display = "none";
+  }
+}
+
+function updateTimerUI() {
+  document.getElementById("gp-timer-text").textContent = `${gameState.timeLeft.toFixed(1)} 秒`;
+  const pct = (gameState.timeLeft / gameState.timeLimit) * 100;
+  document.getElementById("gp-timer-fill").style.width = `${pct}%`;
+}
+
+function updateLivesLabel() {
+  const lbl = document.getElementById("gp-lives-label");
+  if (gameState.mode === "practice") {
+    lbl.textContent = "挑戦回数：無制限";
+  } else if (gameState.mode === "standard") {
+    lbl.textContent = `残りチャンス：${gameState.attemptsLeft}回`;
+  } else {
+    lbl.textContent = "一発勝負！";
+  }
+}
+
+function updateHintButton() {
+  const btn = document.getElementById("gp-hint-btn");
+  if (gameState.mode === "hard") {
+    btn.style.display = "none";
+  } else {
+    btn.style.display = "inline-flex";
+    btn.textContent = `💡 ヒント (残り${gameState.hintsRemaining}回)`;
+    btn.disabled = gameState.hintsRemaining <= 0;
+    btn.style.opacity = gameState.hintsRemaining <= 0 ? "0.5" : "1";
+  }
+}
+
+function renderFormulaSlots() {
+  const board = document.getElementById("gp-slots-board");
+  board.innerHTML = "";
+
+  gameState.slots.forEach((slot, idx) => {
+    const unit = document.createElement("div");
+    unit.className = "slot-unit";
+
+    // Large box for element symbol
+    const elemBox = document.createElement("div");
+    elemBox.className = "slot-elem-box" + (slot.filled ? " filled" : "") + (slot.hinted && !slot.filled ? " hinted" : "");
+    if (slot.filled) {
+      elemBox.textContent = slot.symbol;
+    } else if (slot.currentCount > 0) {
+      elemBox.textContent = slot.symbol;
+      elemBox.style.borderStyle = "solid";
+      elemBox.style.borderColor = "#3b82f6";
+    } else if (slot.hinted) {
+      elemBox.textContent = slot.symbol;
+    } else {
+      elemBox.innerHTML = `<span style="font-size:0.75rem; color:#93c5fd;">元素${idx + 1}</span>`;
+    }
+
+    // Drag & Drop / Tap target on slot
+    elemBox.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      elemBox.classList.add("drag-over");
+    });
+    elemBox.addEventListener("dragleave", () => {
+      elemBox.classList.remove("drag-over");
+    });
+    elemBox.addEventListener("drop", (e) => {
+      e.preventDefault();
+      elemBox.classList.remove("drag-over");
+      const sym = e.dataTransfer.getData("text/plain") || gameState.selectedPtElement;
+      if (sym) {
+        const batch = parseInt(document.getElementById("gp-pt-batch-count").value, 10) || 1;
+        applyElementAttempt(sym, batch, idx);
+      }
+    });
+    elemBox.addEventListener("click", () => {
+      if (gameState.inputMode === "ptable" && gameState.selectedPtElement) {
+        const batch = parseInt(document.getElementById("gp-pt-batch-count").value, 10) || 1;
+        applyElementAttempt(gameState.selectedPtElement, batch, idx);
+      }
+    });
+
+    unit.appendChild(elemBox);
+
+    // Small subscript box (shown when targetCount > 1 or partially filled)
+    if (slot.targetCount > 1) {
+      const subBox = document.createElement("div");
+      subBox.className = "slot-sub-box" + (slot.filled ? " filled" : "") + (slot.hinted && !slot.filled ? " hinted" : "");
+      if (slot.filled) {
+        subBox.textContent = slot.targetCount;
+      } else if (slot.currentCount > 0) {
+        subBox.textContent = slot.currentCount;
+      } else if (slot.hinted) {
+        subBox.textContent = slot.targetCount;
+      } else {
+        subBox.innerHTML = `<span style="font-size:0.65rem; color:#93c5fd;">数</span>`;
+      }
+      unit.appendChild(subBox);
+    }
+
+    board.appendChild(unit);
+  });
+}
+
+function switchGameInputMode(mode) {
+  gameState.inputMode = mode;
+  document.querySelectorAll("#gp-input-switcher .seg-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.mode === mode);
+  });
+  document.getElementById("gp-panel-keyboard").style.display = mode === "keyboard" ? "block" : "none";
+  document.getElementById("gp-panel-handwriting").style.display = mode === "handwriting" ? "block" : "none";
+  document.getElementById("gp-panel-ptable").style.display = mode === "ptable" ? "block" : "none";
+
+  if (mode === "handwriting" && hwGame) {
+    setTimeout(() => hwGame.resizeCanvas(), 40);
+  }
+}
+
+function adjustKbCount(delta) {
+  const inp = document.getElementById("gp-kb-count");
+  const val = Math.max(1, Math.min(30, (parseInt(inp.value, 10) || 1) + delta));
+  inp.value = val;
+}
+
+function setKbCount(num) {
+  document.getElementById("gp-kb-count").value = num;
+}
+
+function resolveUserElementInput(rawText) {
+  const cleaned = normalizeSubscriptDigits(rawText.trim());
+  if (!cleaned) return null;
+
+  // Check if user wrote symbol + count together, e.g., "H2" or "Na2"
+  const symNumMatch = cleaned.match(/^([A-Za-z]{1,2})(\d+)$/);
+  if (symNumMatch) {
+    const symPart = symNumMatch[1];
+    const numPart = parseInt(symNumMatch[2], 10);
+    // Strict case check!
+    if (SYMBOL_TO_ELEM[symPart]) {
+      return { symbol: symPart, count: numPart };
+    }
+    return { error: `元素記号「${symPart}」の大文字・小文字が正しくありません（例：H、Na、Cl）` };
+  }
+
+  // Check exact Japanese element name (e.g., "水素", "酸素", "ナトリウム")
+  if (NAME_TO_ELEM[cleaned]) {
+    return { symbol: NAME_TO_ELEM[cleaned].s, count: null };
+  }
+
+  // Check exact case-sensitive symbol (e.g., "H", "O", "Fe", "Cu")
+  if (SYMBOL_TO_ELEM[cleaned]) {
+    return { symbol: cleaned, count: null };
+  }
+
+  // Check if case was wrong (e.g., "h", "na", "FE")
+  const caseInsensitiveMatch = ELEMENTS.find(el => el.s.toLowerCase() === cleaned.toLowerCase());
+  if (caseInsensitiveMatch) {
+    return { error: `大文字・小文字が違います！「${cleaned}」ではなく「${caseInsensitiveMatch.s}」と入力してください。` };
+  }
+
+  return { error: `「${cleaned}」という元素は見つかりませんでした。元素名（水素など）または元素記号（Hなど）を入力してください。` };
+}
+
+function submitGameKeyboardEntry() {
+  const rawElem = document.getElementById("gp-kb-elem").value;
+  const countVal = Math.max(1, parseInt(document.getElementById("gp-kb-count").value, 10) || 1);
+  const resolved = resolveUserElementInput(rawElem);
+
+  if (!resolved) {
+    showToast("元素名または元素記号を入力してください");
+    return;
+  }
+  if (resolved.error) {
+    recordWrongAttempt(rawElem, resolved.error);
+    return;
+  }
+
+  const finalCount = resolved.count !== null ? resolved.count : countVal;
+  applyElementAttempt(resolved.symbol, finalCount, null);
+  document.getElementById("gp-kb-elem").value = "";
+  document.getElementById("gp-kb-count").value = "1";
+  document.getElementById("gp-kb-elem").focus();
+}
+
+function handleGameHandwritingSubmit(rawText, countVal) {
+  const resolved = resolveUserElementInput(rawText);
+  if (!resolved) {
+    showToast("手書きで元素を入力してください");
+    return;
+  }
+  if (resolved.error) {
+    recordWrongAttempt(rawText, resolved.error);
+    return;
+  }
+  const finalCount = resolved.count !== null ? resolved.count : countVal;
+  applyElementAttempt(resolved.symbol, finalCount, null);
+}
+
+function updatePtSelectedBadge() {
+  const badge = document.getElementById("gp-pt-selected-badge");
+  if (!gameState.selectedPtElement) {
+    badge.textContent = "なし";
+  } else {
+    const el = SYMBOL_TO_ELEM[gameState.selectedPtElement];
+    badge.textContent = `${el.s}（${el.n}）`;
+  }
+}
+
+function handlePtElementChosen(sym) {
+  const batch = parseInt(document.getElementById("gp-pt-batch-count").value, 10) || 1;
+  applyElementAttempt(sym, batch, null);
+}
+
+function applyElementAttempt(symbol, addCount, preferredSlotIndex) {
+  gameState.totalInputAttempts++;
+  const entryLabel = addCount > 1 ? `${symbol}${addCount}` : symbol;
+  gameState.currentUserEntries.push(entryLabel);
+
+  const fb = document.getElementById("gp-feedback");
+
+  // Determine candidate slot(s)
+  let targetSlotIdx = -1;
+  if (gameState.orderRule === "strict") {
+    // Must fill the first unfilled slot from left to right
+    const firstUnfilled = gameState.slots.findIndex(s => !s.filled);
+    if (firstUnfilled !== -1) {
+      if (preferredSlotIndex !== null && preferredSlotIndex !== firstUnfilled) {
+        recordWrongAttempt(entryLabel, "「左から順」ルールのため、一番左の空きマスから順に入れてください！");
+        return;
+      }
+      targetSlotIdx = firstUnfilled;
+    }
+  } else {
+    // Any order: check preferredSlotIndex first if valid and matching
+    if (
+      preferredSlotIndex !== null &&
+      !gameState.slots[preferredSlotIndex].filled &&
+      gameState.slots[preferredSlotIndex].symbol === symbol
+    ) {
+      targetSlotIdx = preferredSlotIndex;
+    } else {
+      // Find an unfilled slot with matching symbol that still needs atoms
+      targetSlotIdx = gameState.slots.findIndex(
+        s => !s.filled && s.symbol === symbol && (s.currentCount + addCount <= s.targetCount)
+      );
+      if (targetSlotIdx === -1) {
+        // Check if symbol exists in an unfilled slot (even if count exceeds, so we give accurate feedback)
+        targetSlotIdx = gameState.slots.findIndex(s => !s.filled && s.symbol === symbol);
+      }
+    }
+  }
+
+  // Validate against targetSlotIdx
+  if (targetSlotIdx === -1) {
+    recordWrongAttempt(entryLabel, `❌ 「${symbol}」はこの物質には使われていません（または既に入力済みです）！`);
+    return;
+  }
+
+  const slot = gameState.slots[targetSlotIdx];
+  if (slot.symbol !== symbol) {
+    recordWrongAttempt(entryLabel, `❌ 順番が違います！次は左から順番に正しい元素を入れてください。`);
+    return;
+  }
+
+  if (slot.currentCount + addCount > slot.targetCount) {
+    recordWrongAttempt(entryLabel, `❌ 個数が多すぎます！「${symbol}」の数は ${slot.targetCount} 個です。`);
+    return;
+  }
+
+  // Valid addition!
+  slot.currentCount += addCount;
+  if (slot.currentCount === slot.targetCount) {
+    slot.filled = true;
+    fb.style.color = "var(--success)";
+    fb.textContent = `⭕ 正解！「${symbol}${slot.targetCount > 1 ? slot.targetCount : ""}」が入りました！`;
+  } else {
+    fb.style.color = "var(--primary)";
+    fb.textContent = `👍 「${symbol}」を ${slot.currentCount}/${slot.targetCount} 個セットしました！`;
+  }
+
+  renderFormulaSlots();
+
+  // Check if all slots are filled!
+  if (gameState.slots.every(s => s.filled)) {
+    clearInterval(gameState.timerInterval);
+    gameState.correctCount++;
+    const q = gameState.questions[gameState.currentIndex];
+    gameState.history.push({
+      name: q.name,
+      formula: q.formula,
+      userEntries: [...gameState.currentUserEntries],
+      isCorrect: true
+    });
+    fb.style.color = "var(--success)";
+    fb.textContent = `🎉 完成！「${q.name}（${q.formula}）」正解です！`;
+    setTimeout(() => {
+      loadQuestion(gameState.currentIndex + 1);
+    }, 950);
+  }
+}
+
+function recordWrongAttempt(entryLabel, message) {
+  gameState.wrongCount++;
+  const fb = document.getElementById("gp-feedback");
+  fb.style.color = "var(--danger)";
+  fb.textContent = message;
+
+  if (gameState.mode !== "practice") {
+    gameState.attemptsLeft--;
+    updateLivesLabel();
+    if (gameState.attemptsLeft <= 0) {
+      clearInterval(gameState.timerInterval);
+      const q = gameState.questions[gameState.currentIndex];
+      gameState.history.push({
+        name: q.name,
+        formula: q.formula,
+        userEntries: [...gameState.currentUserEntries],
+        isCorrect: false
+      });
+      fb.textContent = `💥 チャンス終了！正解は「${q.formula}」でした。次の問題へ進みます...`;
+      setTimeout(() => {
+        loadQuestion(gameState.currentIndex + 1);
+      }, 1250);
+    }
+  }
+}
+
+function handleQuestionTimeout() {
+  gameState.wrongCount++;
+  const q = gameState.questions[gameState.currentIndex];
+  const fb = document.getElementById("gp-feedback");
+  fb.style.color = "var(--danger)";
+  fb.textContent = `⏰ 時間切れ！正解は「${q.formula}」でした。次の問題へ進みます...`;
+  gameState.history.push({
+    name: q.name,
+    formula: q.formula,
+    userEntries: [...gameState.currentUserEntries, "(時間切れ)"],
+    isCorrect: false
+  });
+  setTimeout(() => {
+    loadQuestion(gameState.currentIndex + 1);
+  }, 1200);
+}
+
+function useGameHint() {
+  if (gameState.hintsRemaining <= 0 || gameState.mode === "hard") return;
+  const targetSlot = gameState.slots.find(s => !s.filled && !s.hinted);
+  if (!targetSlot) {
+    showToast("すでにすべての元素のヒントが表示されています");
+    return;
+  }
+  gameState.hintsRemaining--;
+  targetSlot.hinted = true;
+  updateHintButton();
+  renderFormulaSlots();
+
+  const el = SYMBOL_TO_ELEM[targetSlot.symbol];
+  const fb = document.getElementById("gp-feedback");
+  fb.style.color = "#b45309";
+  fb.textContent = `💡 ヒント：この物質には「${el ? el.n : targetSlot.symbol}（${targetSlot.symbol}）」が ${targetSlot.targetCount}個 使われています！`;
+}
+
+function endGameEarly() {
+  clearInterval(gameState.timerInterval);
+  // Record current unfinished question if it hasn't been recorded yet
+  if (gameState.currentIndex < gameState.questions.length && gameState.history.length <= gameState.currentIndex) {
+    const q = gameState.questions[gameState.currentIndex];
+    gameState.history.push({
+      name: q.name,
+      formula: q.formula,
+      userEntries: [...gameState.currentUserEntries, "(途中終了)"],
+      isCorrect: false
+    });
+  }
+  finishGame();
+}
+
+function finishGame() {
+  clearInterval(gameState.timerInterval);
+  document.getElementById("game-play-screen").style.display = "none";
+  document.getElementById("game-result-screen").style.display = "block";
+
+  document.getElementById("res-correct").textContent = `${gameState.correctCount} 回`;
+  document.getElementById("res-wrong").textContent = `${gameState.wrongCount} 回`;
+  document.getElementById("res-attempts").textContent = `${gameState.totalInputAttempts} 回`;
+
+  const tbody = document.getElementById("res-review-tbody");
+  tbody.innerHTML = "";
+  gameState.history.forEach((h, idx) => {
+    const tr = document.createElement("tr");
+    const entriesStr = h.userEntries.length > 0 ? h.userEntries.join(" → ") : "（入力なし）";
+    tr.innerHTML = `
+      <td><strong>${idx + 1}</strong></td>
+      <td><strong>${escapeHtml(h.name)}</strong></td>
+      <td><span class="formula-display" style="font-size:1.15rem;">${formatFormulaHTML(h.formula)}</span></td>
+      <td>${escapeHtml(entriesStr)}</td>
+      <td>${h.isCorrect
+        ? '<span class="badge" style="background:var(--success-soft); color:#15803d;">⭕ 正解</span>'
+        : '<span class="badge badge-danger">❌ 不正解</span>'}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function resetToGameSetup() {
+  clearInterval(gameState.timerInterval);
+  document.getElementById("game-result-screen").style.display = "none";
+  document.getElementById("game-play-screen").style.display = "none";
+  document.getElementById("game-setup-screen").style.display = "block";
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/* ============================================================================
+   11. INITIALIZATION ON PAGE LOAD
+   ============================================================================ */
+window.addEventListener("DOMContentLoaded", () => {
+  loadCustomSubstances();
+  renderPeriodicTable("modal-ptable-grid", "viewer");
+  renderPeriodicTable("gp-ptable-grid", "game");
+  initGameOptionPills();
+
+  hwM1 = new HandwritingWidget("hw-mount-m1", {
+    isGame: false,
+    onLiveChange: (txt) => {
+      document.getElementById("m1-search-input").value = txt;
+      runNameSearch();
+    },
+    onSubmit: (txt) => {
+      document.getElementById("m1-search-input").value = txt;
+      runNameSearch();
+    }
+  });
+
+  hwM2 = new HandwritingWidget("hw-mount-m2", {
+    isGame: false,
+    onLiveChange: (txt) => {
+      document.getElementById("m2-formula-input").value = txt;
+      runFormulaSearch();
+    },
+    onSubmit: (txt) => {
+      document.getElementById("m2-formula-input").value = txt;
+      runFormulaSearch();
+    }
+  });
+
+  hwGame = new HandwritingWidget("hw-mount-game", {
+    isGame: true,
+    onSubmit: (txt, cnt) => {
+      handleGameHandwritingSubmit(txt, cnt);
+    }
+  });
+
+  runNameSearch();
+  runFormulaSearch();
+});
+
+window.addEventListener("resize", () => {
+  if (hwM1) hwM1.resizeCanvas();
+  if (hwM2) hwM2.resizeCanvas();
+  if (hwGame) hwGame.resizeCanvas();
+});
+</script>
+</body>
+</html>
