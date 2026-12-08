@@ -987,9 +987,6 @@
       <span>化学式＆元素周期表ラボ</span>
     </div>
     <div class="header-controls-wrap">
-      <button id="global-comp-toggle" class="nav-btn" style="background:rgba(255,255,255,0.22); border-color:#fde047; color:#fef08a;" onclick="toggleIncludeSubComponents()" title="10円玉やガラスなどの主成分以外も含めるか切り替えます">
-        ⚗️ <span id="global-comp-label">主成分のみ</span>
-      </button>
       <button id="global-jp-toggle" class="nav-btn" style="background:rgba(255,255,255,0.22); border-color:#7dd3fc; color:#e0f2fe;" onclick="togglePtableJapanese()" title="周期表タイルの日本語名表示を切り替えます">
         🈳 日本語名：<span id="global-jp-label">OFF</span>
       </button>
@@ -1010,7 +1007,7 @@
     <div class="card" style="background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%); border-color: #bfdbfe;">
       <h2 class="card-title" style="font-size: 1.25rem;">🔬 ようこそ！化学式＆元素周期表マスターラボへ</h2>
       <p style="margin: 0 0 12px 0; color: #334155; font-size:0.94rem;">
-        身近な物（10円玉・5円玉・重曹・砂糖・ドライアイスなど）の化学式検索、化学式からの逆引き、元素合体ゲーム、そして元素周期表パズルまで1つで学べる総合化学ラボです。
+        身近な物（重曹・砂糖・ドライアイス・プラスチック・食品成分など）の化学式検索、化学式からの逆引き、元素合体ゲーム、そして元素周期表パズルまで1つで学べる総合化学ラボです。
       </p>
       <div style="display:flex; flex-wrap:wrap; gap:8px;">
         <button class="btn btn-primary" onclick="openModal('modal-guide')">📖 使い方・ルール説明</button>
@@ -1025,7 +1022,7 @@
           <span class="badge">モード 1</span>
           <h3>🔍 物質名 → 化学式</h3>
           <p style="color:var(--text-muted); font-size:0.88rem; margin:0;">
-            「10円玉」「5円玉」「食塩」「重曹」などの物質名を入力して化学式と構成元素を調べます。キーボード・手書き対応。
+            「食塩」「重曹」「砂糖」「ドライアイス」などの物質名を入力して化学式と構成元素を調べます。キーボード・手書き対応。
           </p>
         </div>
         <button class="btn btn-primary" style="margin-top:12px;">調べてみる →</button>
@@ -1081,15 +1078,15 @@
       <div id="m1-keyboard-panel">
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <input type="text" id="m1-search-input" class="input-box" style="flex:1; min-width:220px;"
-                 placeholder="例：10円玉、5円玉、水、重曹、食塩、エタノール..."
+                 placeholder="例：水、重曹、食塩、エタノール、アスピリン..."
                  oninput="runNameSearch()">
           <button class="btn btn-primary" onclick="runNameSearch()">検索</button>
           <button class="btn btn-outline" onclick="document.getElementById('m1-search-input').value=''; runNameSearch();">クリア</button>
         </div>
         <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
           <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">クイック例：</span>
-          <button class="btn btn-outline btn-sm" onclick="quickNameSearch('10円玉')">10円玉</button>
-          <button class="btn btn-outline btn-sm" onclick="quickNameSearch('5円玉')">5円玉</button>
+          <button class="btn btn-outline btn-sm" onclick="quickNameSearch('食塩')">食塩</button>
+          <button class="btn btn-outline btn-sm" onclick="quickNameSearch('アスピリン')">アスピリン</button>
           <button class="btn btn-outline btn-sm" onclick="quickNameSearch('重曹')">重曹</button>
           <button class="btn btn-outline btn-sm" onclick="quickNameSearch('ドライアイス')">ドライアイス</button>
           <button class="btn btn-outline btn-sm" onclick="quickNameSearch('チョーク')">チョーク</button>
@@ -1138,7 +1135,7 @@
           <button class="btn btn-outline btn-sm" onclick="quickFormulaSearch('CO2')">CO₂</button>
           <button class="btn btn-outline btn-sm" onclick="quickFormulaSearch('CaCO3')">CaCO₃</button>
           <button class="btn btn-outline btn-sm" onclick="quickFormulaSearch('SiO2')">SiO₂</button>
-          <button class="btn btn-outline btn-sm" onclick="quickFormulaSearch('C')">C</button>
+          <button class="btn btn-outline btn-sm" onclick="quickFormulaSearch('H2O')">H₂O</button>
           <button class="btn btn-outline btn-sm" onclick="quickFormulaSearch('C6H12O6')">C₆H₁₂O₆</button>
           <button class="btn btn-outline btn-sm" onclick="quickFormulaSearch('NaCl')">NaCl</button>
         </div>
@@ -1218,15 +1215,7 @@
           </div>
 
           <div class="option-group">
-            <span class="option-label">6. 主成分以外の元素も含めるか（10円玉・5円玉・18金・ガラス等）</span>
-            <div class="chip-select" id="opt-comp-mode">
-              <button class="choice-pill selected" data-val="main">🎯 主成分のみ（基本）</button>
-              <button class="choice-pill" data-val="all">🔬 主成分以外も含める（全成分）</button>
-            </div>
-          </div>
-
-          <div class="option-group">
-            <span class="option-label">7. 周期表の日本語表記</span>
+            <span class="option-label">6. 周期表の日本語表記</span>
             <div class="chip-select" id="opt-jp-mode">
               <button class="choice-pill selected" data-val="off">🙈 非表示（元素記号のみ）</button>
               <button class="choice-pill" data-val="on">🈳 表示する（記号＋日本語名）</button>
@@ -1584,11 +1573,11 @@
     <div style="display:grid; gap:10px; font-size:0.92rem;">
       <div class="card" style="margin:0; background:#f8fafc;">
         <h4 style="margin:0 0 4px 0; color:var(--primary);">① 物質名 → 化学式 / ② 化学式 → できる物</h4>
-        <p style="margin:0;">「10円玉」「5円玉」「重曹」「食塩」などの物質名から化学式を調べたり、<code>CO2</code> や <code>CaCO3</code> から該当する物質を最大5件表示できます。ヘッダーの「主成分のみ / 主成分以外も含む」で合金や混合物の構成成分を切り替えられます。</p>
+        <p style="margin:0;">「重曹」「食塩」「砂糖」などの物質名から化学式を調べたり、<code>CO2</code> や <code>CaCO3</code> から該当する物質を最大5件表示できます。元素単体は含まず、実在するもの（化合物）だけを収録しています。高分子は繰り返し単位で表記しています。</p>
       </div>
       <div class="card" style="margin:0; background:#f8fafc;">
         <h4 style="margin:0 0 4px 0; color:#b45309;">③ 元素合体ゲーム</h4>
-        <p style="margin:0;">お題の「もの」の元素と数を「キーボード」「手書き」「周期表ドラッグ」で合体させます。必要個数（分母）のヒントは出ないので、自分で個数を考えて合体させましょう！周期表の日本語表記はヘッダーまたは設定画面からいつでもON/OFFできます。</p>
+        <p style="margin:0;">お題の「もの」の元素と数を「キーボード」「手書き」「周期表ドラッグ」で合体させます。マスに入るのはそのものに含まれる元素だけ（それ以外は入りません）。個数は表示されないので、自分で個数を考えて合体させましょう！周期表の日本語表記はヘッダーまたは設定画面からいつでもON/OFFできます。</p>
       </div>
       <div class="card" style="margin:0; background:#f8fafc;">
         <h4 style="margin:0 0 4px 0; color:#6d28d9;">④ 元素周期表パズル</h4>
@@ -1883,180 +1872,193 @@ function toggleModalEnglishNames() {
 }
 
 /* ============================================================================
-   3. BUILT-IN 200+ CONCRETE REAL-WORLD OBJECTS DATABASE (SINGLE DECLARATION)
+   3. BUILT-IN CONCRETE REAL-WORLD OBJECTS DATABASE (compounds only, no pure elements)
    ============================================================================ */
 const BUILTIN_SUBSTANCES = [
-  // --- ★1：身近でわかりやすい定番の「もの」（1〜2種類の元素・シンプルな化学式） ---
-  {name:"水",aliases:["水道水","純水","精製水","ミネラルウォーター"],formula:"H2O",difficulty:1},
-  {name:"氷",aliases:["角氷","かき氷の氷","流氷"],formula:"H2O",difficulty:1},
-  {name:"水蒸気",aliases:["やかんの湯気","スチーム"],formula:"H2O",difficulty:1},
-  {name:"食塩",aliases:["塩","塩化ナトリウム","食卓塩","岩塩"],formula:"NaCl",difficulty:1},
-  {name:"ドライアイス",aliases:["固体の二酸化炭素","保冷用ドライアイス"],formula:"CO2",difficulty:1},
-  {name:"炭酸ガスの泡",aliases:["ソーダの泡","二酸化炭素"],formula:"CO2",difficulty:1},
-  {name:"1円玉",aliases:["1円硬貨","一円玉"],formula:"Al",difficulty:1},
-  {name:"アルミホイル",aliases:["アルミ箔","アルミ缶"],formula:"Al",difficulty:1},
-  {name:"10円玉",aliases:["10円硬貨","十円玉","ギザ十"],formula:"Cu",fullFormula:"Cu95Zn4Sn1",difficulty:1,fullDifficulty:4},
-  {name:"5円玉",aliases:["5円硬貨","五円玉","真鍮の五円玉"],formula:"Cu",fullFormula:"Cu65Zn35",difficulty:1,fullDifficulty:2},
-  {name:"50円玉",aliases:["50円硬貨","五十円玉"],formula:"Cu",fullFormula:"Cu75Ni25",difficulty:1,fullDifficulty:2},
-  {name:"100円玉",aliases:["100円硬貨","百円玉"],formula:"Cu",fullFormula:"Cu75Ni25",difficulty:1,fullDifficulty:2},
-  {name:"500円玉",aliases:["500円硬貨","五百円玉"],formula:"Cu",fullFormula:"Cu75Zn20Ni5",difficulty:1,fullDifficulty:3},
-  {name:"銅線（電気コードの芯）",aliases:["銅パイプ","銅板"],formula:"Cu",difficulty:1},
-  {name:"純金インゴット（24金）",aliases:["24金","純金箔","K24"],formula:"Au",difficulty:1},
-  {name:"18金ジュエリー（K18）",aliases:["18金リング","18金ネックレス"],formula:"Au",fullFormula:"Au75Ag15Cu10",difficulty:1,fullDifficulty:3},
-  {name:"純銀スプーン",aliases:["純銀メダル","銀箔"],formula:"Ag",difficulty:1},
-  {name:"スターリングシルバー（銀925）",aliases:["シルバー925アクセサリー"],formula:"Ag",fullFormula:"Ag92Cu8",difficulty:1,fullDifficulty:2},
-  {name:"プラチナ結婚指輪（Pt900）",aliases:["プラチナジュエリー"],formula:"Pt",fullFormula:"Pt90Pd10",difficulty:1,fullDifficulty:2},
-  {name:"ダイヤモンド",aliases:["ダイヤの指輪の石","金剛石"],formula:"C",difficulty:1},
-  {name:"木炭（バーベキュー用炭）",aliases:["備長炭","活性炭","脱臭剤の炭"],formula:"C",difficulty:1},
-  {name:"シャープペンシルの芯",aliases:["鉛筆の芯","黒鉛芯"],formula:"C",fullFormula:"C7Si3O6",difficulty:1,fullDifficulty:3},
-  {name:"鉄くぎ",aliases:["鉄板","鉄アレイ"],formula:"Fe",fullFormula:"Fe99C1",difficulty:1,fullDifficulty:2},
-  {name:"使い捨てカイロの鉄粉",aliases:["カイロの中身"],formula:"Fe",difficulty:1},
-  {name:"ステンレス鋼（スプーン・流し台）",aliases:["ステンレスボトル"],formula:"Fe",fullFormula:"Fe74Cr18Ni8",difficulty:1,fullDifficulty:3},
-  {name:"赤さび（鉄のさび）",aliases:["ベンガラ","酸化鉄(III)"],formula:"Fe2O3",difficulty:1},
-  {name:"黒さび（銅のさび）",aliases:["酸化銅(II)"],formula:"CuO",difficulty:1},
-  {name:"一酸化炭素（不完全燃焼ガス）",aliases:["COガス"],formula:"CO",difficulty:1},
-  {name:"アンモニア水（虫さされ薬）",aliases:["キンカン成分","アンモニア"],formula:"NH3",difficulty:1},
-  {name:"都市ガスの主成分（メタン）",aliases:["天然ガス","メタンガス"],formula:"CH4",difficulty:1},
-  {name:"水晶（石英）",aliases:["砂浜の白い砂","シリカゲル乾燥剤"],formula:"SiO2",difficulty:1},
-  {name:"胃薬の制酸剤（酸化マグネシウム）",aliases:["マグネシア","便秘薬の酸化マグネシウム"],formula:"MgO",difficulty:1},
-  {name:"生石灰（海苔の乾燥剤）",aliases:["酸化カルシウム","発熱弁当の加熱剤"],formula:"CaO",difficulty:1},
-  {name:"塩酸（トイレ用酸性洗剤）",aliases:["胃酸の主成分","塩化水素"],formula:"HCl",difficulty:1},
-  {name:"風船を浮かせるガス（ヘリウム）",aliases:["ヘリウムガス","ボイスチェンジャーガス"],formula:"He",difficulty:1},
-  {name:"ポテトチップスの袋の充填ガス",aliases:["窒素ガス","食品酸化防止ガス"],formula:"N2",difficulty:1},
-  {name:"医療用酸素ボンベのガス",aliases:["酸素缶","酸素ガス"],formula:"O2",difficulty:1},
-  {name:"水素自動車の燃料ガス",aliases:["水素ガス"],formula:"H2",difficulty:1},
-  {name:"半導体ウエハー（シリコン基板）",aliases:["太陽電池パネルのシリコン"],formula:"Si",difficulty:1},
-  {name:"白熱電球のフィラメント",aliases:["タングステン線"],formula:"W",difficulty:1},
-  {name:"水銀体温計の液体",aliases:["水銀柱"],formula:"Hg",difficulty:1},
-  {name:"チタン製メガネフレーム",aliases:["チタン合金時計"],formula:"Ti",fullFormula:"Ti90Al6V4",difficulty:1,fullDifficulty:3},
-  {name:"鉛フリーはんだ（電子工作用）",aliases:["はんだ線"],formula:"Sn",fullFormula:"Sn96Ag3Cu1",difficulty:1,fullDifficulty:4},
-  {name:"空気（地球の大気）",aliases:["大気"],formula:"N2",fullFormula:"N78O21Ar1",difficulty:1,fullDifficulty:4},
-  {name:"窓ガラス（ソーダ石灰ガラス）",aliases:["コップのガラス","板ガラス"],formula:"SiO2",fullFormula:"Si3Na2CaO8",difficulty:1,fullDifficulty:5},
-
-  // --- ★2：少し原子数が増える身近な「もの」（鉱物・日常ガス・薬品・炭化水素） ---
-  {name:"プールの消毒用ガス（塩素）",aliases:["水道水の殺菌塩素","塩素ガス"],formula:"Cl2",difficulty:2},
-  {name:"うがい薬の殺菌成分（ヨウ素）",aliases:["ポビドンヨードのヨウ素","ヨードチンキ"],formula:"I2",difficulty:2},
-  {name:"ネオンサインの赤い光ガス",aliases:["ネオン管ガス"],formula:"Ne",difficulty:2},
-  {name:"蛍光灯の封入ガス（アルゴン）",aliases:["アルゴンガス"],formula:"Ar",difficulty:2},
-  {name:"オゾン層の気体（オゾン）",aliases:["オゾン脱臭機のガス"],formula:"O3",difficulty:2},
-  {name:"オキシドール（傷口の消毒液）",aliases:["過酸化水素","酸素系漂白剤"],formula:"H2O2",difficulty:2},
-  {name:"温泉の卵臭いガス（硫化水素）",aliases:["火山性有毒ガス"],formula:"H2S",difficulty:2},
-  {name:"火山ガス（二酸化硫黄）",aliases:["亜硫酸ガス"],formula:"SO2",difficulty:2},
-  {name:"砂鉄（磁石につく黒い鉄）",aliases:["四酸化三鉄","黒さび"],formula:"Fe3O4",difficulty:2},
-  {name:"ルビー・サファイアの主結晶",aliases:["アルミナ","ボーキサイト","酸化アルミニウム"],formula:"Al2O3",difficulty:2},
-  {name:"ボタン電池の正極（酸化銀）",aliases:["酸化銀電池の材料"],formula:"Ag2O",difficulty:2},
-  {name:"乾電池の黒い粉末（二酸化マンガン）",aliases:["マンガン乾電池の正極"],formula:"MnO2",difficulty:2},
-  {name:"日焼け止めの白色成分（酸化チタン）",aliases:["光触媒コーティング","白い絵の具の顔料"],formula:"TiO2",difficulty:2},
-  {name:"ベビーパウダーの主成分（酸化亜鉛）",aliases:["亜鉛華軟膏"],formula:"ZnO",difficulty:2},
-  {name:"にがり（豆腐を固める液体）",aliases:["塩化マグネシウム"],formula:"MgCl2",difficulty:2},
-  {name:"除湿剤・融雪剤の白い粒",aliases:["塩化カルシウム","乾燥剤"],formula:"CaCl2",difficulty:2},
-  {name:"減塩しおの主成分",aliases:["塩化カリウム"],formula:"KCl",difficulty:2},
-  {name:"歯磨き粉のフッ素成分",aliases:["フッ化ナトリウム"],formula:"NaF",difficulty:2},
-  {name:"写真フィルムの感光剤（臭化銀）",aliases:["臭化銀"],formula:"AgBr",difficulty:2},
-  {name:"白黒写真の感光結晶（塩化銀）",aliases:["塩化銀"],formula:"AgCl",difficulty:2},
-  {name:"銀スプーンの黒ずみ（硫化銀）",aliases:["銀製品の黒さび"],formula:"Ag2S",difficulty:2},
-  {name:"夜光塗料の原料（硫化亜鉛）",aliases:["蛍光塗料"],formula:"ZnS",difficulty:2},
-  {name:"トタン板の表面めっき（亜鉛）",aliases:["亜鉛めっき"],formula:"Zn",difficulty:2},
-  {name:"ブリキ缶の表面めっき（スズ）",aliases:["スズめっき"],formula:"Sn",difficulty:2},
-  {name:"鉛蓄電池の極板（鉛）",aliases:["釣りのおもり"],formula:"Pb",difficulty:2},
-  {name:"温泉の湯の花（硫黄）",aliases:["火薬の原料の硫黄"],formula:"S",difficulty:2},
-  {name:"マッチ箱の側薬（赤リン）",aliases:["リンの同素体"],formula:"P",difficulty:2},
-  {name:"ガス溶接の燃料ガス（アセチレン）",aliases:["カーバイドランプのガス"],formula:"C2H2",difficulty:2},
-  {name:"ポリ袋の原料ガス（エチレン）",aliases:["ポリエチレン原料"],formula:"C2H4",difficulty:2},
-  {name:"衣類の防虫剤（ナフタレン）",aliases:["タンスの防虫剤"],formula:"C10H8",difficulty:2},
-  {name:"レモンの皮の香り成分（リモネン）",aliases:["柑橘オイル"],formula:"C10H16",difficulty:2},
-  {name:"発泡スチロールの原料（スチレン）",aliases:["ポリスチレン原料"],formula:"C8H8",difficulty:2},
-  {name:"フライパンの焦げ付き防止加工",aliases:["テフロン","フッ素樹脂"],formula:"C2F4",difficulty:2},
-  {name:"紙やすりの研磨剤（炭化ケイ素）",aliases:["カーボランダム"],formula:"SiC",difficulty:2},
-  {name:"蛍石（フローライト鉱石）",aliases:["フッ化カルシウム"],formula:"CaF2",difficulty:2},
-  {name:"鉛蓄電池の正極板（二酸化鉛）",aliases:["二酸化鉛"],formula:"PbO2",difficulty:2},
-  {name:"珪藻土バスマットの主成分",aliases:["珪藻土","石英ガラス"],formula:"SiO2",difficulty:2},
-
-  // --- ★3：3種類の元素・日常生活の重要な化学製品 ---
-  {name:"チョーク（黒板用）",aliases:["炭酸カルシウム","卵の殻","貝殻","大理石","石灰石"],formula:"CaCO3",difficulty:3},
-  {name:"パイプ洗浄剤（水酸化ナトリウム）",aliases:["苛性ソーダ","排水口クリーナー"],formula:"NaOH",difficulty:3},
-  {name:"アルカリ乾電池の電解液",aliases:["水酸化カリウム","苛性カリ"],formula:"KOH",difficulty:3},
-  {name:"グラウンドの白線（消石灰）",aliases:["水酸化カルシウム","石灰水"],formula:"Ca(OH)2",difficulty:3},
-  {name:"塩素系漂白剤（キッチンハイター）",aliases:["次亜塩素酸ナトリウム"],formula:"NaClO",difficulty:3},
-  {name:"車のバッテリー液（硫酸）",aliases:["濃硫酸","希硫酸"],formula:"H2SO4",difficulty:3},
-  {name:"工業用強酸（硝酸）",aliases:["濃硝酸","希硝酸"],formula:"HNO3",difficulty:3},
-  {name:"炭酸水（無糖ソーダ）",aliases:["炭酸"],formula:"H2CO3",difficulty:3},
-  {name:"コーラの酸味料（リン酸）",aliases:["リン酸"],formula:"H3PO4",difficulty:3},
-  {name:"ゴキブリ駆除のホウ酸だんご",aliases:["ホウ酸","目の洗浄液"],formula:"H3BO3",difficulty:3},
-  {name:"洗濯ソーダ（炭酸ナトリウム）",aliases:["炭酸ソーダ"],formula:"Na2CO3",difficulty:3},
-  {name:"ギプス・石膏ボードの材料",aliases:["石膏","硫酸カルシウム"],formula:"CaSO4",difficulty:3},
-  {name:"胃のレントゲン造影剤（バリウム）",aliases:["硫酸バリウム"],formula:"BaSO4",difficulty:3},
-  {name:"入浴剤エプソムソルト",aliases:["硫酸マグネシウム"],formula:"MgSO4",difficulty:3},
-  {name:"青色の硫酸銅結晶",aliases:["硫酸銅(II)"],formula:"CuSO4",difficulty:3},
-  {name:"黒色火薬の主成分（硝石）",aliases:["硝酸カリウム"],formula:"KNO3",difficulty:3},
-  {name:"瞬間冷却パックの冷却剤",aliases:["硝酸アンモニウム","硝安"],formula:"NH4NO3",difficulty:3},
-  {name:"乾電池の電解液（塩化アンモニウム）",aliases:["塩安"],formula:"NH4Cl",difficulty:3},
-  {name:"体操の滑り止めチョーク",aliases:["炭酸マグネシウム"],formula:"MgCO3",difficulty:3},
-  {name:"骨・歯のリン酸カルシウム",aliases:["リン酸カルシウム"],formula:"Ca3(PO4)2",difficulty:3},
-  {name:"プロパンガス（LPガスボンベ）",aliases:["プロパン"],formula:"C3H8",difficulty:3},
-  {name:"カセットコンロのガス（ブタン）",aliases:["ライターのガス","ブタン"],formula:"C4H10",difficulty:3},
-  {name:"ガソリンの主成分（オクタン）",aliases:["自動車用ガソリン"],formula:"C8H18",difficulty:3},
-  {name:"ろうそくのロウ（パラフィン）",aliases:["キャンドルワックス"],formula:"C20H42",difficulty:3},
-  {name:"消毒用アルコール（エタノール）",aliases:["お酒のアルコール","エチルアルコール"],formula:"C2H5OH",difficulty:3},
-  {name:"燃料用アルコール（メタノール）",aliases:["アルコールランプの燃料","メチルアルコール"],formula:"CH3OH",difficulty:3},
-  {name:"除菌アルコール（イソプロパノール）",aliases:["水抜き剤"],formula:"C3H7OH",difficulty:3},
-  {name:"保湿化粧水のグリセリン",aliases:["グリセロール"],formula:"C3H8O3",difficulty:3},
-  {name:"車の不凍液（クーラント）",aliases:["エチレングリコール"],formula:"C2H6O2",difficulty:3},
-  {name:"マニキュア除光液（アセトン）",aliases:["ネイルリムーバー"],formula:"C3H6O",difficulty:3},
-  {name:"ホルマリン液（標本保存液）",aliases:["ホルムアルデヒド"],formula:"CH2O",difficulty:3},
-  {name:"塩ビパイプ（水道管の樹脂）",aliases:["塩化ビニル","プラスチック消しゴム"],formula:"C2H3Cl",difficulty:3},
-
-  // --- ★4：4元素以上・有機化合物・食品成分・日用品 ---
-  {name:"重曹（お掃除・料理用）",aliases:["炭酸水素ナトリウム","ベーキングパウダー","ふくらし粉"],formula:"NaHCO3",difficulty:4},
-  {name:"お酢（食酢の酸味成分・酢酸）",aliases:["酢酸","氷酢酸"],formula:"CH3COOH",difficulty:4},
-  {name:"アリの毒液（ギ酸）",aliases:["蟻酸"],formula:"HCOOH",difficulty:4},
-  {name:"ブドウ糖（点滴・ラムネ菓子）",aliases:["グルコース","血糖"],formula:"C6H12O6",difficulty:4},
-  {name:"果糖（フルーツの甘み成分）",aliases:["フルクトース"],formula:"C6H12O6",difficulty:4},
-  {name:"片栗粉・コーンスターチ（デンプン）",aliases:["じゃがいもデンプン"],formula:"C6H10O5",difficulty:4},
-  {name:"紙・木綿の繊維（セルロース）",aliases:["食物繊維セルロース"],formula:"C6H10O5",difficulty:4},
-  {name:"ヨーグルトの酸味成分（乳酸）",aliases:["乳酸"],formula:"C3H6O3",difficulty:4},
-  {name:"ほうれん草のアク成分（シュウ酸）",aliases:["シュウ酸"],formula:"H2C2O4",difficulty:4},
-  {name:"りんごの酸味成分（リンゴ酸）",aliases:["リンゴ酸"],formula:"C4H6O5",difficulty:4},
-  {name:"ぶどうの酸味成分（酒石酸）",aliases:["酒石酸"],formula:"C4H6O6",difficulty:4},
-  {name:"湿布薬の消炎成分（サリチル酸メチル）",aliases:["サロンパス成分"],formula:"C8H8O3",difficulty:4},
-  {name:"バニラエッセンスの香り（バニリン）",aliases:["バニラ香料"],formula:"C8H8O3",difficulty:4},
-  {name:"ハッカ・ミントの清涼成分（メントール）",aliases:["メンソール"],formula:"C10H20O",difficulty:4},
-  {name:"トマトの赤い色素（リコピン）",aliases:["リコペン"],formula:"C40H56",difficulty:4},
-  {name:"にんじんの色素（ベータカロテン）",aliases:["β-カロテン"],formula:"C40H56",difficulty:4},
-  {name:"ハンドクリームの保湿成分（尿素）",aliases:["尿素クリーム"],formula:"CH4N2O",difficulty:4},
-  {name:"メラミンスポンジ（激落ちくん素材）",aliases:["メラミン食器"],formula:"C3H6N6",difficulty:4},
-  {name:"タバコの依存成分（ニコチン）",aliases:["ニコチン"],formula:"C10H14N2",difficulty:4},
-  {name:"接着剤の溶剤（酢酸エチル）",aliases:["酢酸エチル"],formula:"C4H8O2",difficulty:4},
-  {name:"ハム・ソーセージの発色剤",aliases:["亜硝酸ナトリウム"],formula:"NaNO2",difficulty:4},
-  {name:"清涼飲料水の保存料（安息香酸Na）",aliases:["安息香酸ナトリウム"],formula:"C7H5NaO2",difficulty:4},
-  {name:"固形石けん（脂肪酸ナトリウム）",aliases:["化粧石けん"],formula:"C18H35NaO2",difficulty:4},
-  {name:"窒素肥料・硫安（硫酸アンモニウム）",aliases:["硫酸アンモニウム"],formula:"(NH4)2SO4",difficulty:4},
-  {name:"焼きミョウバン（なすの漬物の色止め）",aliases:["カリウムミョウバン"],formula:"KAl(SO4)2",difficulty:4},
-
-  // --- ★5：高難度の生体分子・医薬品・香料・多元素物質 ---
-  {name:"砂糖（上白糖・グラニュー糖）",aliases:["ショ糖","スクロース","白砂糖"],formula:"C12H22O11",difficulty:5},
-  {name:"水あめの主成分（麦芽糖）",aliases:["マルトース"],formula:"C12H22O11",difficulty:5},
-  {name:"牛乳の糖分（乳糖）",aliases:["ラクトース"],formula:"C12H22O11",difficulty:5},
-  {name:"キシリトールガムの甘味成分",aliases:["キシリトール"],formula:"C5H12O5",difficulty:5},
-  {name:"レモンの酸味成分（クエン酸）",aliases:["ポット洗浄用クエン酸"],formula:"C6H8O7",difficulty:5},
-  {name:"ビタミンC（アスコルビン酸）",aliases:["ビタミンC錠剤"],formula:"C6H8O6",difficulty:5},
-  {name:"解熱鎮痛薬アスピリン（バファリン成分）",aliases:["アセチルサリチル酸"],formula:"C9H8O4",difficulty:5},
-  {name:"コーヒーの覚醒成分（カフェイン）",aliases:["緑茶のカフェイン"],formula:"C8H10N4O2",difficulty:5},
-  {name:"チョコレートの苦味成分（テオブロミン）",aliases:["カカオ成分"],formula:"C7H8N4O2",difficulty:5},
-  {name:"唐辛子の辛味成分（カプサイシン）",aliases:["一味唐辛子成分"],formula:"C18H27NO3",difficulty:5},
-  {name:"ニンニクのにおい成分（アリシン）",aliases:["にんにく成分"],formula:"C6H10OS2",difficulty:5},
-  {name:"うま味調味料（味の素の主成分）",aliases:["グルタミン酸ナトリウム"],formula:"C5H8NO4Na",difficulty:5},
-  {name:"昆布のうま味成分（グルタミン酸）",aliases:["グルタミン酸"],formula:"C5H9NO4",difficulty:5},
-  {name:"かつお節のうま味成分（イノシン酸）",aliases:["イノシン酸"],formula:"C10H13N4O8P",difficulty:5},
-  {name:"栄養ドリンク成分（タウリン）",aliases:["リポビタンD成分"],formula:"C2H7NO3S",difficulty:5},
-  {name:"人工甘味料アスパルテーム",aliases:["パルスイート成分"],formula:"C14H18N2O5",difficulty:5},
-  {name:"歯のエナメル質（ハイドロキシアパタイト）",aliases:["骨の結晶成分"],formula:"Ca5(PO4)3OH",difficulty:5}
+  {name:"水",aliases:["水道水", "純水", "H2O"],formula:"H2O",difficulty:1},
+  {name:"ドライアイス",aliases:["固体の二酸化炭素", "二酸化炭素"],formula:"CO2",difficulty:1},
+  {name:"食塩",aliases:["塩", "塩化ナトリウム", "食卓塩"],formula:"NaCl",difficulty:1},
+  {name:"砂糖（ショ糖）",aliases:["砂糖", "ショ糖", "スクロース"],formula:"C12H22O11",difficulty:5},
+  {name:"ブドウ糖",aliases:["グルコース"],formula:"C6H12O6",difficulty:4},
+  {name:"片栗粉（デンプン）",aliases:["片栗粉"],formula:"C6H10O5",difficulty:4},
+  {name:"重曹",aliases:["重炭酸ナトリウム", "炭酸水素ナトリウム", "ベーキングソーダ"],formula:"NaHCO3",difficulty:3},
+  {name:"クエン酸",aliases:["レモン酸"],formula:"C6H8O7",difficulty:4},
+  {name:"酢酸（食酢の主成分）",aliases:["酢", "食酢", "酢酸"],formula:"CH3COOH",difficulty:3},
+  {name:"エタノール",aliases:["アルコール", "エチルアルコール"],formula:"C2H5OH",difficulty:3},
+  {name:"グリセリン",aliases:["グリセロール"],formula:"C3H8O3",difficulty:3},
+  {name:"石けん（ステアリン酸ナトリウム）",aliases:["石鹸", "せっけん", "ステアリン酸ナトリウム"],formula:"C17H35COONa",difficulty:5},
+  {name:"セッケン（パルミチン酸ナトリウム）",aliases:["石鹸", "せっけん", "パルミチン酸ナトリウム"],formula:"C15H31COONa",difficulty:5},
+  {name:"シャンプーの成分（ラウリル硫酸ナトリウム）",aliases:["ラウリル硫酸ナトリウム"],formula:"C12H25NaO4S",difficulty:5},
+  {name:"アンモニア水の主成分",aliases:["アンモニア水"],formula:"NH3",difficulty:1},
+  {name:"過酸化水素水",aliases:["オキシドール", "過酸化水素"],formula:"H2O2",difficulty:1},
+  {name:"消毒用エタノール",aliases:["消毒用アルコール"],formula:"C2H5OH",difficulty:3},
+  {name:"酸素系漂白剤（過炭酸ナトリウム）",aliases:["過炭酸ナトリウム", "酸素系漂白剤"],formula:"2Na2CO3・3H2O2",difficulty:5},
+  {name:"塩素系漂白剤（次亜塩素酸ナトリウム）",aliases:["次亜塩素酸ナトリウム", "塩素系漂白剤"],formula:"NaClO",difficulty:2},
+  {name:"石灰石",aliases:["炭酸カルシウム"],formula:"CaCO3",difficulty:2},
+  {name:"チョーク（炭酸カルシウム）",aliases:["チョーク", "白墨"],formula:"CaCO3",difficulty:2},
+  {name:"セメントの主成分の一つ（ケイ酸三カルシウム）",aliases:["ケイ酸三カルシウム", "セメント"],formula:"Ca3SiO5",difficulty:3},
+  {name:"石こう",aliases:["石膏", "二水石膏"],formula:"CaSO4・2H2O",difficulty:4},
+  {name:"ガラス（主成分）",aliases:["ガラス"],formula:"SiO2",difficulty:1},
+  {name:"水晶",aliases:["クリスタル"],formula:"SiO2",difficulty:1},
+  {name:"乾燥剤（塩化カルシウム）",aliases:["塩化カルシウム", "除湿剤"],formula:"CaCl2",difficulty:1},
+  {name:"防虫剤（ナフタレン）",aliases:["ナフタレン", "ナフタリン"],formula:"C10H8",difficulty:3},
+  {name:"防虫剤（パラジクロロベンゼン）",aliases:["パラジクロロベンゼン"],formula:"C6H4Cl2",difficulty:3},
+  {name:"蚊取り線香の殺虫成分（アレスリン）",aliases:["アレスリン"],formula:"C19H26O3",difficulty:5},
+  {name:"マッチの頭薬の成分（硫化アンチモン）",aliases:["硫化アンチモン", "マッチ"],formula:"Sb2S3",difficulty:1},
+  {name:"ガソリンの代表成分（オクタン）",aliases:["ガソリン", "オクタン"],formula:"C8H18",difficulty:3},
+  {name:"灯油の代表成分（ドデカン）",aliases:["灯油", "ドデカン"],formula:"C12H26",difficulty:4},
+  {name:"ドライクリーニング溶剤（テトラクロロエチレン）",aliases:["テトラクロロエチレン", "パークロロエチレン"],formula:"C2Cl4",difficulty:1},
+  {name:"アセトン",aliases:["除光液", "ジメチルケトン"],formula:"C3H6O",difficulty:3},
+  {name:"ホルマリンの主成分（ホルムアルデヒド）",aliases:["ホルマリン"],formula:"CH2O",difficulty:2},
+  {name:"尿素",aliases:["ウレア"],formula:"CO(NH2)2",difficulty:4},
+  {name:"炭酸水",aliases:["ソーダ水", "炭酸飲料"],formula:"CO2・H2O",difficulty:2},
+  {name:"ポリエチレン",aliases:["PE", "レジ袋"],formula:"C2H4",difficulty:1},
+  {name:"ポリプロピレン",aliases:["PP"],formula:"C3H6",difficulty:2},
+  {name:"ポリスチレン",aliases:["PS", "発泡スチロール"],formula:"C8H8",difficulty:3},
+  {name:"ポリ塩化ビニル",aliases:["塩ビ", "PVC"],formula:"C2H3Cl",difficulty:2},
+  {name:"ポリエチレンテレフタレート（PET）",aliases:["ペットボトル", "PET", "ポリエステル"],formula:"C10H8O4",difficulty:4},
+  {name:"ポリカーボネート",aliases:["PC"],formula:"C16H14O3",difficulty:5},
+  {name:"ポリメタクリル酸メチル（アクリル樹脂）",aliases:["アクリル樹脂", "アクリル板", "PMMA"],formula:"C5H8O2",difficulty:3},
+  {name:"ポリテトラフルオロエチレン（テフロン）",aliases:["テフロン", "PTFE", "フッ素樹脂"],formula:"C2F4",difficulty:1},
+  {name:"ナイロン6",aliases:["ナイロン"],formula:"C6H11NO",difficulty:5},
+  {name:"ナイロン66",aliases:["ナイロン"],formula:"C12H22N2O2",difficulty:5},
+  {name:"ポリ酢酸ビニル",aliases:["PVAc", "木工用ボンド"],formula:"C4H6O2",difficulty:3},
+  {name:"ポリビニルアルコール",aliases:["PVA"],formula:"C2H4O",difficulty:3},
+  {name:"ポリアクリロニトリル",aliases:["アクリル繊維", "PAN"],formula:"C3H3N",difficulty:3},
+  {name:"ポリブタジエン",aliases:["ブタジエンゴム"],formula:"C4H6",difficulty:2},
+  {name:"天然ゴム（ポリイソプレン）",aliases:["天然ゴム", "ゴム", "ポリイソプレン"],formula:"C5H8",difficulty:2},
+  {name:"セルロース",aliases:["植物繊維"],formula:"C6H10O5",difficulty:4},
+  {name:"セロハン",aliases:["セロファン"],formula:"C6H10O5",difficulty:4},
+  {name:"綿",aliases:["コットン", "木綿"],formula:"C6H10O5",difficulty:4},
+  {name:"紙",aliases:["コピー用紙", "ペーパー"],formula:"C6H10O5",difficulty:4},
+  {name:"ポリ乳酸",aliases:["PLA", "生分解性プラスチック"],formula:"C3H4O2",difficulty:3},
+  {name:"ポリエチレングリコール",aliases:["PEG"],formula:"C2H4O",difficulty:3},
+  {name:"ポリオキシメチレン",aliases:["POM", "ポリアセタール"],formula:"CH2O",difficulty:2},
+  {name:"ポリフェニレンサルファイド",aliases:["PPS"],formula:"C6H4S",difficulty:3},
+  {name:"アラミド繊維（ケブラー）",aliases:["ケブラー", "アラミド"],formula:"C14H10N2O2",difficulty:5},
+  {name:"グルコース",aliases:["ブドウ糖"],formula:"C6H12O6",difficulty:4},
+  {name:"フルクトース（果糖）",aliases:["果糖", "フルクトース"],formula:"C6H12O6",difficulty:4},
+  {name:"ガラクトース",aliases:[],formula:"C6H12O6",difficulty:4},
+  {name:"マルトース（麦芽糖）",aliases:["麦芽糖", "マルトース"],formula:"C12H22O11",difficulty:5},
+  {name:"ラクトース（乳糖）",aliases:["乳糖", "ラクトース"],formula:"C12H22O11",difficulty:5},
+  {name:"デンプン",aliases:["でんぷん"],formula:"C6H10O5",difficulty:4},
+  {name:"グリコーゲン",aliases:[],formula:"C6H10O5",difficulty:4},
+  {name:"食用油（トリオレイン）",aliases:["サラダ油", "トリオレイン"],formula:"C57H104O6",difficulty:5},
+  {name:"オリーブ油の主成分（オレイン酸）",aliases:["オレイン酸", "オリーブオイル"],formula:"C18H34O2",difficulty:5},
+  {name:"バターの脂肪成分（酪酸）",aliases:["酪酸", "バター"],formula:"C4H8O2",difficulty:3},
+  {name:"パルミチン酸",aliases:[],formula:"C16H32O2",difficulty:5},
+  {name:"ステアリン酸",aliases:[],formula:"C18H36O2",difficulty:5},
+  {name:"リノール酸",aliases:[],formula:"C18H32O2",difficulty:5},
+  {name:"ビタミンC",aliases:["アスコルビン酸"],formula:"C6H8O6",difficulty:4},
+  {name:"ビタミンA（レチノール）",aliases:["レチノール", "ビタミンA"],formula:"C20H30O",difficulty:5},
+  {name:"ビタミンD₃",aliases:["ビタミンD3", "ビタミンD"],formula:"C27H44O",difficulty:5},
+  {name:"ビタミンE（α-トコフェロール）",aliases:["トコフェロール", "ビタミンE"],formula:"C29H50O2",difficulty:5},
+  {name:"ビタミンB₁",aliases:["ビタミンB1", "チアミン"],formula:"C12H17N4OS",difficulty:5},
+  {name:"ビタミンB₂",aliases:["ビタミンB2", "リボフラビン"],formula:"C17H20N4O6",difficulty:5},
+  {name:"カフェイン",aliases:["コーヒー", "お茶"],formula:"C8H10N4O2",difficulty:5},
+  {name:"ニコチン酸",aliases:["ナイアシン", "ビタミンB3"],formula:"C6H5NO2",difficulty:4},
+  {name:"コレステロール",aliases:[],formula:"C27H46O",difficulty:5},
+  {name:"グルタミン酸",aliases:["うま味"],formula:"C5H9NO4",difficulty:5},
+  {name:"アスパラギン酸",aliases:[],formula:"C4H7NO4",difficulty:5},
+  {name:"グリシン",aliases:[],formula:"C2H5NO2",difficulty:4},
+  {name:"アラニン",aliases:[],formula:"C3H7NO2",difficulty:4},
+  {name:"リシン",aliases:["リジン"],formula:"C6H14N2O2",difficulty:5},
+  {name:"メチオニン",aliases:[],formula:"C5H11NO2S",difficulty:5},
+  {name:"クレアチン",aliases:[],formula:"C4H9N3O2",difficulty:5},
+  {name:"乳酸",aliases:[],formula:"C3H6O3",difficulty:3},
+  {name:"リンゴ酸",aliases:[],formula:"C4H6O5",difficulty:3},
+  {name:"酒石酸",aliases:[],formula:"C4H6O6",difficulty:4},
+  {name:"バニリン",aliases:["バニラ"],formula:"C8H8O3",difficulty:4},
+  {name:"メントール",aliases:["ハッカ", "ミント"],formula:"C10H20O",difficulty:5},
+  {name:"リモネン",aliases:["柑橘の香り"],formula:"C10H16",difficulty:3},
+  {name:"カプサイシン",aliases:["唐辛子"],formula:"C18H27NO3",difficulty:5},
+  {name:"アリシン",aliases:["にんにく"],formula:"C6H10OS2",difficulty:5},
+  {name:"クルクミン",aliases:["ウコン", "ターメリック"],formula:"C21H20O6",difficulty:5},
+  {name:"黒さび",aliases:["酸化鉄(II,III)"],formula:"Fe3O4",difficulty:2},
+  {name:"鉄鉱石（赤鉄鉱）",aliases:["赤鉄鉱", "ヘマタイト"],formula:"Fe2O3",difficulty:1},
+  {name:"磁鉄鉱",aliases:["マグネタイト"],formula:"Fe3O4",difficulty:2},
+  {name:"黄鉄鉱",aliases:["パイライト", "愚者の金"],formula:"FeS2",difficulty:1},
+  {name:"黄銅鉱",aliases:["カルコパイライト"],formula:"CuFeS2",difficulty:2},
+  {name:"方解石",aliases:["カルサイト"],formula:"CaCO3",difficulty:2},
+  {name:"蛍石",aliases:["フローライト"],formula:"CaF2",difficulty:1},
+  {name:"岩塩",aliases:[],formula:"NaCl",difficulty:1},
+  {name:"石英",aliases:["クォーツ"],formula:"SiO2",difficulty:1},
+  {name:"長石（正長石）",aliases:["正長石"],formula:"KAlSi3O8",difficulty:4},
+  {name:"滑石",aliases:["タルク"],formula:"Mg3Si4O10(OH)2",difficulty:5},
+  {name:"雲母（白雲母）",aliases:["白雲母", "マイカ"],formula:"KAl2(AlSi3O10)(OH)2",difficulty:5},
+  {name:"カオリナイト",aliases:["カオリン", "陶土"],formula:"Al2Si2O5(OH)4",difficulty:5},
+  {name:"ルビー",aliases:["紅玉"],formula:"Al2O3",difficulty:1},
+  {name:"サファイア",aliases:["青玉"],formula:"Al2O3",difficulty:1},
+  {name:"セラミックス（アルミナ）",aliases:["アルミナ"],formula:"Al2O3",difficulty:1},
+  {name:"炭化ケイ素",aliases:["カーボランダム"],formula:"SiC",difficulty:1},
+  {name:"窒化ケイ素",aliases:[],formula:"Si3N4",difficulty:2},
+  {name:"窒化ホウ素",aliases:[],formula:"BN",difficulty:1},
+  {name:"酸化チタン（白色顔料）",aliases:["チタニア", "二酸化チタン"],formula:"TiO2",difficulty:1},
+  {name:"酸化鉄（赤色顔料）",aliases:["ベンガラ"],formula:"Fe2O3",difficulty:1},
+  {name:"酸化クロム（緑色顔料）",aliases:["酸化クロム"],formula:"Cr2O3",difficulty:1},
+  {name:"酸化亜鉛（白色顔料）",aliases:["亜鉛華"],formula:"ZnO",difficulty:1},
+  {name:"二酸化マンガン",aliases:["酸化マンガン"],formula:"MnO2",difficulty:1},
+  {name:"酸化銅",aliases:["酸化銅(II)"],formula:"CuO",difficulty:1},
+  {name:"酸化アルミニウム",aliases:[],formula:"Al2O3",difficulty:1},
+  {name:"硫化亜鉛",aliases:[],formula:"ZnS",difficulty:1},
+  {name:"炭化カルシウム",aliases:["カーバイド"],formula:"CaC2",difficulty:1},
+  {name:"水酸化アルミニウム",aliases:[],formula:"Al(OH)3",difficulty:3},
+  {name:"炭酸マグネシウム",aliases:[],formula:"MgCO3",difficulty:2},
+  {name:"硫酸バリウム",aliases:["バリウム"],formula:"BaSO4",difficulty:2},
+  {name:"リン酸カルシウム",aliases:[],formula:"Ca3(PO4)2",difficulty:3},
+  {name:"酸化ジルコニウム",aliases:["ジルコニア"],formula:"ZrO2",difficulty:1},
+  {name:"酸化スズ",aliases:[],formula:"SnO2",difficulty:1},
+  {name:"二酸化ケイ素",aliases:["シリカ"],formula:"SiO2",difficulty:1},
+  {name:"メタン",aliases:["天然ガス", "都市ガス"],formula:"CH4",difficulty:1},
+  {name:"プロパン",aliases:["LPガス", "プロパンガス"],formula:"C3H8",difficulty:2},
+  {name:"ブタン",aliases:["カセットガス"],formula:"C4H10",difficulty:2},
+  {name:"エチレン",aliases:[],formula:"C2H4",difficulty:1},
+  {name:"プロピレン",aliases:[],formula:"C3H6",difficulty:2},
+  {name:"アセチレン",aliases:[],formula:"C2H2",difficulty:1},
+  {name:"ベンゼン",aliases:[],formula:"C6H6",difficulty:2},
+  {name:"トルエン",aliases:[],formula:"C7H8",difficulty:2},
+  {name:"キシレン",aliases:[],formula:"C8H10",difficulty:3},
+  {name:"フェノール",aliases:["石炭酸"],formula:"C6H6O",difficulty:3},
+  {name:"ホルムアルデヒド",aliases:[],formula:"CH2O",difficulty:2},
+  {name:"アセトアルデヒド",aliases:[],formula:"C2H4O",difficulty:3},
+  {name:"ギ酸",aliases:["蟻酸"],formula:"CH2O2",difficulty:2},
+  {name:"シュウ酸",aliases:["蓚酸"],formula:"C2H2O4",difficulty:3},
+  {name:"サリチル酸",aliases:[],formula:"C7H6O3",difficulty:4},
+  {name:"アスピリン",aliases:["アセチルサリチル酸"],formula:"C9H8O4",difficulty:4},
+  {name:"パラセタモール",aliases:["アセトアミノフェン"],formula:"C8H9NO2",difficulty:5},
+  {name:"メラトニン",aliases:[],formula:"C13H16N2O2",difficulty:5},
+  {name:"尿酸",aliases:[],formula:"C5H4N4O3",difficulty:5},
+  {name:"アデニン",aliases:[],formula:"C5H5N5",difficulty:3},
+  {name:"グアニン",aliases:[],formula:"C5H5N5O",difficulty:5},
+  {name:"シトシン",aliases:[],formula:"C4H5N3O",difficulty:4},
+  {name:"チミン",aliases:[],formula:"C5H6N2O2",difficulty:4},
+  {name:"ウラシル",aliases:[],formula:"C4H4N2O2",difficulty:4},
+  {name:"ATP（アデノシン三リン酸）",aliases:["ATP", "アデノシン三リン酸"],formula:"C10H16N5O13P3",difficulty:5},
+  {name:"DNAの基本構成成分（デオキシリボース）",aliases:["デオキシリボース"],formula:"C5H10O4",difficulty:4},
+  {name:"RNAの基本構成成分（リボース）",aliases:["リボース"],formula:"C5H10O5",difficulty:4},
+  {name:"アンモニア",aliases:[],formula:"NH3",difficulty:1},
+  {name:"一酸化二窒素（笑気ガス）",aliases:["笑気ガス", "亜酸化窒素", "N2O"],formula:"N2O",difficulty:1},
+  {name:"二酸化窒素",aliases:[],formula:"NO2",difficulty:1},
+  {name:"二酸化硫黄",aliases:["亜硫酸ガス"],formula:"SO2",difficulty:1},
+  {name:"硫化水素",aliases:["温泉の卵のにおい"],formula:"H2S",difficulty:1},
+  {name:"塩化水素",aliases:["塩酸"],formula:"HCl",difficulty:1},
+  {name:"フッ化水素",aliases:["フッ酸"],formula:"HF",difficulty:1},
+  {name:"臭化水素",aliases:[],formula:"HBr",difficulty:1},
+  {name:"ヨウ化水素",aliases:[],formula:"HI",difficulty:1},
+  {name:"六フッ化硫黄",aliases:[],formula:"SF6",difficulty:2},
+  {name:"三フッ化窒素",aliases:[],formula:"NF3",difficulty:1},
+  {name:"四塩化炭素",aliases:[],formula:"CCl4",difficulty:1},
+  {name:"クロロホルム",aliases:[],formula:"CHCl3",difficulty:2},
+  {name:"二酸化塩素",aliases:[],formula:"ClO2",difficulty:1},
+  {name:"過マンガン酸カリウム",aliases:["PP粉"],formula:"KMnO4",difficulty:2},
+  {name:"重クロム酸カリウム",aliases:["二クロム酸カリウム"],formula:"K2Cr2O7",difficulty:3},
+  {name:"ヨウ素酸カリウム",aliases:[],formula:"KIO3",difficulty:2}
 ];
 
 /* ============================================================================
    4. FORMULA PARSER & TOKENIZER
    ============================================================================ */
-function expandParentheses(formula) {
+function expandParenthesesCore(formula) {
   let str = formula.trim();
   const parenRegex = /\(([^()]+)\)(\d*)/;
   let guard = 0;
@@ -2072,6 +2074,21 @@ function expandParentheses(formula) {
     });
   }
   return str;
+}
+
+/* 水和物表記（CaSO4・2H2O / 2Na2CO3・3H2O2 など）を平坦な組成式に展開 */
+function expandParentheses(formula) {
+  const str = formula.trim();
+  if (!/[・·]/.test(str)) return expandParenthesesCore(str);
+  return str.split(/[・·]/).map(part => {
+    const m = part.trim().match(/^(\d+)(.*)$/);
+    const mult = m ? parseInt(m[1], 10) : 1;
+    const body = expandParenthesesCore(m ? m[2] : part.trim());
+    return body.replace(/([A-Z][a-z]?)(\d*)/g, (_, el, n) => {
+      const total = (n ? parseInt(n, 10) : 1) * mult;
+      return el + (total > 1 ? total : "");
+    });
+  }).join("");
 }
 
 function parseFormulaTokens(formula) {
@@ -2098,7 +2115,7 @@ function getFormulaCompositionMap(formula) {
 }
 
 function formatFormulaHTML(formula) {
-  return formula.replace(/(\d+)/g, "<sub>$1</sub>");
+  return formula.replace(/([A-Za-z)])(\d+)/g, "$1<sub>$2</sub>");
 }
 
 function starsHTML(diff) {
@@ -3071,10 +3088,10 @@ function loadQuestion(idx) {
   const effFormula = getEffectiveFormula(q);
   const effDiff = getEffectiveDifficulty(q);
 
-  const tokens = parseFormulaTokens(effFormula);
-  gameState.slots = tokens.map(t => ({
-    symbol: t.symbol,
-    targetCount: t.count,
+  const compMap = getFormulaCompositionMap(effFormula);
+  gameState.slots = Object.entries(compMap).map(([sym, cnt]) => ({
+    symbol: sym,
+    targetCount: cnt,
     userSymbol: "",
     userCount: 0,
     hinted: false
@@ -3194,8 +3211,8 @@ function renderFormulaSlots() {
 
     unit.appendChild(elemBox);
 
-    // Show subscript box ONLY if targetCount > 1 OR user entered count > 1 (zero denominator spoiler!)
-    if (slot.targetCount > 1 || (hasUser && slot.userCount > 1)) {
+    // 個数ボックスは全マスに常に表示（1個か複数個かのネタバレ防止）
+    {
       const subWrap = document.createElement("div");
       subWrap.className = "slot-sub-wrap";
 
@@ -3354,6 +3371,14 @@ function handlePtElementChosen(sym) {
 }
 
 function applyElementAttempt(symbol, addCount, preferredSlotIndex) {
+  // 入る元素以外はマスに入らない（ミス回数・入力履歴には数えない）
+  if (!gameState.slots.some(s => s.symbol === symbol)) {
+    const fbReject = document.getElementById("gp-feedback");
+    fbReject.style.color = "var(--danger)";
+    fbReject.textContent = `🚫 「${symbol}」はこのものには入りません`;
+    showToast(`🚫 「${symbol}」はマスに入りません`);
+    return;
+  }
   const entryLabel = addCount > 1 ? `${symbol}${addCount}` : symbol;
   gameState.currentUserEntries.push(entryLabel);
 
