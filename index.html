@@ -974,6 +974,17 @@
     .slot-elem-box { width: 52px; height: 52px; font-size: 1.25rem; }
     .slot-sub-box { width: 28px; height: 28px; font-size: 0.9rem; }
   }
+  /* 理科ワーク */
+  .st-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 8px; }
+  .st-eq { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; font-size: 1.3rem; font-weight: 800; margin: 14px 0; }
+  .st-term { display: inline-flex; align-items: center; gap: 3px; }
+  .st-in { width: 46px; padding: 6px 2px; text-align: center; font-size: 1.1rem; font-weight: 800; border: 2px solid var(--border); border-radius: 8px; }
+  .st-op { color: var(--text-muted); }
+  .st-note { font-size: 0.84rem; color: var(--text-muted); margin: 4px 0 10px; }
+  .st-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .st-opt { display: block; width: 100%; text-align: left; margin: 6px 0; }
+  .st-fb { min-height: 28px; margin-top: 12px; font-weight: 800; }
+  .st-fb .btn { margin-left: 6px; }
 </style>
 </head>
 <body>
@@ -996,6 +1007,7 @@
         <button class="nav-btn" data-view="lookup-formula" onclick="switchView('lookup-formula')">⚗️ 化学式→物質</button>
         <button class="nav-btn" data-view="game" onclick="switchView('game')">🎮 元素合体</button>
         <button class="nav-btn" data-view="puzzle" onclick="switchView('puzzle')">🧩 周期表パズル</button>
+        <button class="nav-btn" data-view="study" onclick="switchView('study')">📚 理科ワーク</button>
       </nav>
     </div>
   </div>
@@ -1048,6 +1060,15 @@
           </p>
         </div>
         <button class="btn btn-accent" style="margin-top:12px;">合体ゲームへ →</button>
+      </div>
+
+      <div class="mode-card" onclick="switchView('study')">
+        <div>
+          <span class="badge badge-teal">モード 5</span>
+          <h3>📚 理科ワーク</h3>
+          <p style="color:var(--text-muted); font-size:0.88rem; margin:0;">学校のワークの内容を練習！反応式の係数合わせ・一問一答・物質の分類・質量の比の計算。</p>
+        </div>
+        <button class="btn btn-secondary" style="margin-top:12px;">理科ワークへ →</button>
       </div>
 
       <div class="mode-card" onclick="switchView('puzzle')">
@@ -1442,6 +1463,24 @@
   </section>
 
   <!-- ==================== VIEW 5: PERIODIC TABLE PUZZLE GAME ==================== -->
+  <!-- 理科ワーク -->
+  <section id="view-study" class="view-section">
+    <div class="card">
+      <h2 class="card-title">📚 理科ワーク（化学変化と原子・分子）</h2>
+      <p style="margin:0 0 10px; font-size:0.86rem; color:var(--text-muted);">学校のワーク（熱分解・電気分解・原子と化学式・化学反応式・酸化と還元・質量の割合）の内容を練習できます。</p>
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+        <div class="segmented" id="st-tabs">
+          <button class="seg-btn active" data-t="eq" onclick="stTab('eq')">✏️ 反応式の係数</button>
+          <button class="seg-btn" data-t="quiz" onclick="stTab('quiz')">❓ 一問一答</button>
+          <button class="seg-btn" data-t="cls" onclick="stTab('cls')">🧪 物質の分類</button>
+          <button class="seg-btn" data-t="mass" onclick="stTab('mass')">⚖️ 質量の比</button>
+        </div>
+        <span class="badge badge-teal" id="st-score">正解 0 / 0</span>
+      </div>
+      <div id="st-body"></div>
+    </div>
+  </section>
+
   <section id="view-puzzle" class="view-section">
     <!-- 5A. Puzzle Setup Screen -->
     <div id="pz-setup-screen" class="card">
@@ -4027,6 +4066,205 @@ window.addEventListener("resize", () => {
   if (hwM2) hwM2.resizeCanvas();
   if (hwGame) hwGame.resizeCanvas();
 });
+
+/* ============================================================================
+   13. 理科ワーク（学校のワーク「化学変化と原子・分子」対応の学習ツール）
+   ============================================================================ */
+const stEl = id => document.getElementById(id);
+const stPick = a => a[Math.floor(Math.random() * a.length)];
+const stShuffle = a => [...a].sort(() => Math.random() - 0.5);
+const stS = { tab: "eq", ok: 0, n: 0, cur: null, locked: false, counted: false, deck: [] };
+
+// [題名, 左辺[[係数,式]], 右辺[[係数,式]]]
+const ST_EQS = [
+  ["水の電気分解", [[2,"H2O"]], [[2,"H2"],[1,"O2"]]],
+  ["水素の燃焼", [[2,"H2"],[1,"O2"]], [[2,"H2O"]]],
+  ["炭素の燃焼", [[1,"C"],[1,"O2"]], [[1,"CO2"]]],
+  ["マグネシウムの燃焼", [[2,"Mg"],[1,"O2"]], [[2,"MgO"]]],
+  ["銅の酸化", [[2,"Cu"],[1,"O2"]], [[2,"CuO"]]],
+  ["鉄と硫黄の化合", [[1,"Fe"],[1,"S"]], [[1,"FeS"]]],
+  ["銅と硫黄の化合", [[1,"Cu"],[1,"S"]], [[1,"CuS"]]],
+  ["酸化銅の炭素による還元", [[2,"CuO"],[1,"C"]], [[2,"Cu"],[1,"CO2"]]],
+  ["酸化銅の水素による還元", [[1,"CuO"],[1,"H2"]], [[1,"Cu"],[1,"H2O"]]],
+  ["酸化銀の熱分解", [[2,"Ag2O"]], [[4,"Ag"],[1,"O2"]]],
+  ["炭酸水素ナトリウムの熱分解", [[2,"NaHCO3"]], [[1,"Na2CO3"],[1,"H2O"],[1,"CO2"]]],
+  ["炭酸水素ナトリウムと塩酸", [[1,"NaHCO3"],[1,"HCl"]], [[1,"NaCl"],[1,"H2O"],[1,"CO2"]]],
+  ["硫酸と塩化バリウム水溶液", [[1,"H2SO4"],[1,"BaCl2"]], [[2,"HCl"],[1,"BaSO4"]]],
+  ["メタンの燃焼", [[1,"CH4"],[2,"O2"]], [[1,"CO2"],[2,"H2O"]]],
+  ["プロパンの燃焼", [[1,"C3H8"],[5,"O2"]], [[3,"CO2"],[4,"H2O"]]],
+  ["マグネシウムの二酸化炭素中での燃焼", [[2,"Mg"],[1,"CO2"]], [[2,"MgO"],[1,"C"]]]
+];
+
+// [問題, 正解, [まちがい...], 解説]
+const ST_QS = [
+  ["炭酸水素ナトリウムを加熱すると何ができる？","炭酸ナトリウム・水・二酸化炭素",["塩化ナトリウム・水・酸素","酸化ナトリウム・水素","炭酸ナトリウム・水素・酸素"],"2NaHCO₃ → Na₂CO₃ + H₂O + CO₂ の熱分解です。"],
+  ["発生した気体が二酸化炭素だと確かめる方法は？","石灰水が白くにごる",["火のついた線香が炎を上げて燃える","マッチの炎でポンと音がして燃える","塩化コバルト紙が赤色になる"],"二酸化炭素は石灰水を白くにごらせます。"],
+  ["塩化コバルト紙が青色から赤色（桃色）に変わった。これは何があるしるし？","水",["二酸化炭素","酸素","水素"],"塩化コバルト紙は水に反応して赤（桃）色になります。"],
+  ["炭酸水素ナトリウムの加熱で、試験管の口を少し下げる理由は？","できた水が加熱部分に流れて試験管が割れるのを防ぐため",["気体を集めやすくするため","反応を速くするため","白い固体を見やすくするため"],"口を下げて加熱します。"],
+  ["加熱をやめる前にガラス管を水そうから抜く理由は？","水が逆流して試験管が割れるのを防ぐため",["気体が逃げるのを防ぐため","水を温めるため","酸素を集めるため"],"先にガラス管を抜いてから加熱をやめます。"],
+  ["酸化銀を加熱すると何ができる？","銀と酸素",["銅と酸素","銀と水素","銀と二酸化炭素"],"2Ag₂O → 4Ag + O₂"],
+  ["酸素が発生したことの確かめ方は？","火のついた線香を入れると炎を上げて燃える",["石灰水が白くにごる","マッチの炎でポンと音がする","青色リトマス紙が赤くなる"],"酸素にはものを燃やすはたらきがあります。"],
+  ["みがくと光る、電気を通す、たたくと広がる。これらは何の性質？","金属",["非金属","気体","混合物"],"金属光沢・電気伝導性・展性は金属の性質です。"],
+  ["水の電気分解で、陰極から発生する気体は？","水素",["酸素","二酸化炭素","塩素"],"マッチの炎を近づけるとポンと音を立てて燃えます。"],
+  ["水の電気分解で、陽極から発生する気体は？","酸素",["水素","二酸化炭素","塩素"],"火のついた線香が炎を上げて激しく燃えます。"],
+  ["水の電気分解で発生する気体の体積比（水素：酸素）は？","2：1",["1：2","1：1","3：1"],"2H₂O → 2H₂ + O₂ なので水素が2、酸素が1です。"],
+  ["水の電気分解で、うすい水酸化ナトリウム水溶液を使う理由は？","純粋な水は電流が流れにくいから",["気体が多く出るから","水を温めるため","水素を酸素に変えるため"],"水酸化ナトリウムを溶かすと電流が流れやすくなります。"],
+  ["塩化銅水溶液を電気分解したとき、陰極に付着する物質は？","銅",["塩素","水素","酸素"],"陰極に銅が付着し、陽極から塩素が発生します。"],
+  ["塩化銅水溶液の電気分解で陽極から発生する、プールのにおいがする気体は？","塩素",["水素","酸素","アンモニア"],"塩素には漂白作用があり、赤インクの色が消えます。"],
+  ["次のうち、原子の性質として正しくないものは？","化学変化で別の種類の原子に変わる",["それ以上分けられない","種類によって大きさと質量が決まっている","化学変化でなくなったり新しくできたりしない"],"原子は化学変化では別の種類に変わりません。"],
+  ["ナトリウムの正しい元素記号は？","Na",["NA","na","nA"],"1文字目は大文字、2文字目は小文字で書きます。"],
+  ["硫黄の元素記号は？","S",["Si","Su","Sl"],"Siはケイ素です。"],
+  ["亜鉛の元素記号は？","Zn",["Ag","Zi","Sn"],"Agは銀です。"],
+  ["次のうち、分子をつくらない物質は？","塩化ナトリウム",["水素","水","二酸化炭素"],"塩化ナトリウム・銅・マグネシウム・炭素などは分子をつくりません。"],
+  ["物質が酸素と結びつく化学変化を何という？","酸化",["還元","分解","電離"],"熱や光を出して激しく酸化することを燃焼といいます。"],
+  ["酸化銅から酸素がうばわれる化学変化を何という？","還元",["酸化","燃焼","分解"],"酸化と還元は同時に起こります。"],
+  ["酸化銅と炭素の混合物を加熱すると何ができる？","銅と二酸化炭素",["銅と水","銅と酸素","炭素と酸素"],"2CuO + C → 2Cu + CO₂"],
+  ["酸化銅を水素で還元すると何ができる？","銅と水",["銅と二酸化炭素","銅と酸素","水素と酸素"],"CuO + H₂ → Cu + H₂O"],
+  ["酸化銅と炭素の反応で、炭素は？","酸化された",["還元された","変化しない","分解された"],"炭素は酸素と結びついて二酸化炭素になります。"],
+  ["二酸化炭素中でマグネシウムが燃えるとき、二酸化炭素は？","還元された",["酸化された","変化しない","電気分解された"],"マグネシウムが二酸化炭素から酸素をうばいます。"],
+  ["製鉄所で鉄鉱石から鉄をとり出すとき使うものは？","コークス（炭素）",["水素","石灰水","塩酸"],"酸化鉄を炭素で還元して鉄を得ます。"],
+  ["温度が下がる反応（吸熱反応）はどれ？","水酸化バリウムと塩化アンモニウムの反応",["鉄と硫黄の反応","酸化カルシウムと水の反応","鉄の酸化（カイロ）"],"他の3つは熱を発生する発熱反応です。"],
+  ["加熱式弁当に使われる、水と反応して熱を出す物質は？","酸化カルシウム",["塩化アンモニウム","炭酸水素ナトリウム","硝酸アンモニウム"],"酸化カルシウム＋水 → 水酸化カルシウム＋熱"],
+  ["化学変化の前後で全体の質量が変わらない法則を何という？","質量保存の法則",["定比例の法則","慣性の法則","オームの法則"],"原子の種類と数が変わらないので成り立ちます。"],
+  ["炭酸水素ナトリウムと塩酸の反応後、容器のふたを開けると質量は？","減る（気体が逃げる）",["増える","変わらない","ゼロになる"],"発生した二酸化炭素が外へ逃げます。"],
+  ["密閉したフラスコ内でスチールウールを加熱し、ピンチコックを開くと質量は？","増える（空気が入る）",["減る","変わらない","ゼロになる"],"空気がフラスコ内に入ってきます。"]
+];
+
+// [名前, 式, 分類] 分類: 0単体(分子)  1単体(分子なし)  2化合物(分子)  3化合物(分子なし)  4混合物
+const ST_CLS_NAMES = ["単体（分子をつくる）","単体（分子をつくらない）","化合物（分子をつくる）","化合物（分子をつくらない）","混合物"];
+const ST_CLS = [
+  ["水素","H2",0],["酸素","O2",0],["窒素","N2",0],["銀","Ag",1],["銅","Cu",1],["マグネシウム","Mg",1],["炭素","C",1],["亜鉛","Zn",1],
+  ["水","H2O",2],["二酸化炭素","CO2",2],["アンモニア","NH3",2],["塩化ナトリウム","NaCl",3],["酸化銅","CuO",3],["酸化銀","Ag2O",3],["酸化マグネシウム","MgO",3],["塩化銅","CuCl2",3],
+  ["空気","",4],["食塩水","",4]
+];
+
+// [物質A, 物質B, 化合物, 比A, 比B]
+const ST_MASS = [["銅","酸素","酸化銅",4,1],["マグネシウム","酸素","酸化マグネシウム",3,2],["鉄","硫黄","硫化鉄",7,4]];
+
+function stTab(t) {
+  stS.tab = t; stS.ok = 0; stS.n = 0; stS.deck = [];
+  document.querySelectorAll("#st-tabs .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.t === t));
+  stNext();
+}
+function stScore() { stEl("st-score").textContent = `正解 ${stS.ok} / ${stS.n}`; }
+function stNext() {
+  stS.locked = false; stS.counted = false; stScore();
+  ({ eq: stEq, quiz: stQuiz, cls: stCls, mass: stMass })[stS.tab]();
+}
+function stDraw(arr) {
+  if (!stS.deck.length) stS.deck = stShuffle(arr);
+  return stS.deck.pop();
+}
+function stCount(isOk) {
+  if (!stS.counted) { stS.counted = true; stS.n++; if (isOk) stS.ok++; stScore(); }
+}
+function stFb(msg, ok) {
+  const fb = stEl("st-fb"); if (!fb) return;
+  fb.style.color = ok ? "var(--success)" : "var(--danger)"; fb.innerHTML = msg;
+}
+const stNextBtn = `<button class="btn btn-primary" onclick="stNext()">次の問題 →</button>`;
+
+/* --- 化学反応式 係数合わせ --- */
+function stEq() {
+  const q = stDraw(ST_EQS); stS.cur = q;
+  const side = (arr, k) => arr.map((t, i) =>
+    `<span class="st-term"><input type="number" min="1" max="9" inputmode="numeric" class="st-in" id="st-c-${k}${i}">${formatFormulaHTML(t[1])}</span>`
+  ).join('<span class="st-op">＋</span>');
+  stEl("st-body").innerHTML = `
+    <div class="st-title">✏️ ${q[0]}</div>
+    <div class="st-eq">${side(q[1], "r")}<span class="st-op">→</span>${side(q[2], "p")}</div>
+    <p class="st-note">左右で原子の種類と数が等しくなるように、いちばん簡単な整数の係数を入れよう（1個のときは「1」）。</p>
+    <div class="st-btns"><button class="btn btn-secondary" onclick="stCheckEq()">✅ 判定</button>
+    <button class="btn btn-outline" onclick="stShowEq()">答えを見る</button></div><div id="st-fb" class="st-fb"></div>`;
+}
+function stEqEach(fn) {
+  const q = stS.cur;
+  [["r", q[1]], ["p", q[2]]].forEach(([k, arr]) => arr.forEach((t, i) => fn(stEl(`st-c-${k}${i}`), t[0])));
+}
+function stCheckEq() {
+  if (stS.locked) return;
+  let all = true, empty = false;
+  stEqEach((el, c) => {
+    const v = parseInt(el.value, 10);
+    if (!v) { empty = true; return; }
+    const ok = v === c; el.style.borderColor = ok ? "var(--success)" : "var(--danger)";
+    if (!ok) all = false;
+  });
+  if (empty) { showToast("すべての係数を入れてね"); return; }
+  stCount(all);
+  if (all) { stS.locked = true; stFb("🎉 正解！", true); stEl("st-fb").insertAdjacentHTML("beforeend", " " + stNextBtn); }
+  else stFb("❌ 赤い欄を見直そう（左右の原子の数を数えてみよう）", false);
+}
+function stShowEq() {
+  stCount(false); stS.locked = true;
+  stEqEach((el, c) => { el.value = c; el.style.borderColor = "var(--accent)"; });
+  stFb("答えを表示しました。", true); stEl("st-fb").insertAdjacentHTML("beforeend", " " + stNextBtn);
+}
+
+/* --- 一問一答（4択） --- */
+function stQuiz() {
+  const q = stDraw(ST_QS); stS.cur = q;
+  const opts = stShuffle([q[1], ...q[2]]);
+  stEl("st-body").innerHTML = `
+    <div class="st-title">${q[0]}</div>
+    ${opts.map(o => `<button class="btn btn-outline st-opt" data-o="${escapeHtml(o)}">${escapeHtml(o)}</button>`).join("")}
+    <div id="st-fb" class="st-fb"></div>`;
+  stEl("st-body").querySelectorAll(".st-opt").forEach(b => b.addEventListener("click", () => stAnswerQuiz(b)));
+}
+function stAnswerQuiz(btn) {
+  if (stS.locked) return;
+  const q = stS.cur, ok = btn.dataset.o === q[1];
+  stCount(ok);
+  if (ok) { stS.locked = true; btn.style.background = "var(--success-soft)"; btn.style.borderColor = "var(--success)";
+    stFb(`🎉 正解！ ${q[3]} ` + stNextBtn, true); }
+  else { btn.style.background = "var(--danger-soft)"; btn.style.borderColor = "var(--danger)"; btn.disabled = true;
+    stFb("❌ ちがうよ。もう一度選ぼう！", false); }
+}
+
+/* --- 物質の分類 --- */
+function stCls() {
+  const q = stDraw(ST_CLS); stS.cur = q;
+  stEl("st-body").innerHTML = `
+    <div class="st-title">この物質はどれ？</div>
+    <div style="text-align:center; font-size:1.6rem; font-weight:900; margin:8px 0;">${q[0]}${q[1] ? `（${formatFormulaHTML(q[1])}）` : ""}</div>
+    ${ST_CLS_NAMES.map((n, i) => `<button class="btn btn-outline st-opt" data-i="${i}">${n}</button>`).join("")}
+    <div id="st-fb" class="st-fb"></div>`;
+  stEl("st-body").querySelectorAll(".st-opt").forEach(b => b.addEventListener("click", () => {
+    if (stS.locked) return;
+    const ok = Number(b.dataset.i) === q[2]; stCount(ok);
+    if (ok) { stS.locked = true; b.style.background = "var(--success-soft)"; b.style.borderColor = "var(--success)";
+      stFb(`🎉 正解！「${q[0]}」は${ST_CLS_NAMES[q[2]]}です。 ` + stNextBtn, true); }
+    else { b.style.background = "var(--danger-soft)"; b.disabled = true; stFb("❌ ちがうよ。もう一度！（1種類の元素＝単体／2種類以上＝化合物）", false); }
+  }));
+}
+
+/* --- 質量の比 --- */
+function stMass() {
+  const r = stPick(ST_MASS);
+  const names = [r[0], r[1], r[2]], ratio = [r[3], r[4], r[3] + r[4]];
+  let i = Math.floor(Math.random() * 3), j; do { j = Math.floor(Math.random() * 3); } while (j === i);
+  const m = stPick([0.2, 0.4, 0.5, 0.6, 0.8, 1.2, 1.5, 2, 2.5, 3]);
+  const given = +(ratio[i] * m).toFixed(2), ans = +(ratio[j] * m).toFixed(2);
+  stS.cur = { ans };
+  const hide = stEl("st-hide") && stEl("st-hide").checked;
+  stEl("st-body").innerHTML = `
+    <div class="st-title">⚖️ ${names[0]} ＋ ${names[1]} → ${names[2]}</div>
+    <p class="st-note">${hide ? "質量の比は自分で思い出そう！" : `質量の比　${names[0]}：${names[1]}：${names[2]} ＝ <b>${ratio.join("：")}</b>`}</p>
+    <div style="font-size:1.1rem; font-weight:800; margin:8px 0;">${names[i]}が <b>${given}</b> g のとき、${names[j]}は何g？</div>
+    <div class="st-btns"><input type="number" step="0.01" id="st-ans" class="input-box" style="max-width:140px; text-align:center;" onkeydown="if(event.key==='Enter') stCheckMass()"> g
+    <button class="btn btn-secondary" onclick="stCheckMass()">✅ 判定</button></div>
+    <label style="font-size:0.84rem; display:block; margin-top:8px;"><input type="checkbox" id="st-hide" ${hide ? "checked" : ""} onchange="stNext()"> 質量の比を隠す（上級）</label>
+    <div id="st-fb" class="st-fb"></div>`;
+}
+function stCheckMass() {
+  if (stS.locked) return;
+  const v = parseFloat(stEl("st-ans").value);
+  if (isNaN(v)) { showToast("数値を入れてね"); return; }
+  const ok = Math.abs(v - stS.cur.ans) < 0.011; stCount(ok);
+  if (ok) { stS.locked = true; stFb(`🎉 正解！ 答えは ${stS.cur.ans} g ` + stNextBtn, true); }
+  else stFb("❌ ちがうよ。比の数字を使って、何倍になっているか考えよう。", false);
+}
+window.addEventListener("DOMContentLoaded", () => stTab("eq"));
 </script>
 </body>
 </html>
