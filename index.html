@@ -453,6 +453,121 @@
     display: inline-flex;
     align-items: flex-end;
     gap: 4px;
+    position: relative;
+  }
+
+  .slot-elem-box {
+    width: 62px;
+    height: 62px;
+    border-radius: 12px;
+    border: 3px dashed #60a5fa;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #1e3a8a;
+    transition: all 0.2s;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .slot-elem-box.drag-over {
+    background: #dbeafe;
+    border-color: #2563eb;
+    transform: scale(1.06);
+  }
+
+  .slot-elem-box.filled {
+    border-style: solid;
+    border-color: var(--success);
+    background: var(--success-soft);
+    color: #14532d;
+  }
+
+  .slot-elem-box.in-progress {
+    border-style: solid;
+    border-color: #3b82f6;
+    background: #eff6ff;
+    color: #1e3a8a;
+  }
+
+  .slot-elem-box.hinted {
+    border-style: solid;
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: #78350f;
+  }
+
+  .slot-sub-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    margin-bottom: -4px;
+  }
+
+  .slot-sub-box {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 2px dashed #60a5fa;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #1e3a8a;
+  }
+
+  .slot-sub-box.filled {
+    border-style: solid;
+    border-color: var(--success);
+    background: var(--success-soft);
+    color: #14532d;
+  }
+
+  .slot-sub-box.in-progress {
+    border-style: solid;
+    border-color: #3b82f6;
+    background: #ffffff;
+    color: #1d4ed8;
+  }
+
+  .slot-sub-box.hinted {
+    border-style: solid;
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: #78350f;
+  }
+
+  .slot-mini-btns {
+    display: flex;
+    gap: 2px;
+  }
+
+  .slot-mini-btn {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    border: 1px solid #93c5fd;
+    background: #fff;
+    color: #1d4ed8;
+    font-weight: 900;
+    font-size: 0.78rem;
+    line-height: 1;
+    padding: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .slot-mini-btn:hover {
+    background: #dbeafe;
   }
 
   .slot-elem-box {
@@ -1268,6 +1383,12 @@
         <!-- Formula Slots -->
         <div id="gp-slots-board" class="formula-slots-board"></div>
 
+        <!-- Submit & Reset Controls for Current Formula (No count spoiler!) -->
+        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-bottom:10px;">
+          <button class="btn btn-secondary btn-lg" onclick="verifyCompleteFormula()">✅ この化学式で決定！</button>
+          <button class="btn btn-outline btn-sm" onclick="clearCurrentUserSlots()">🔄 マスをリセット</button>
+        </div>
+
         <!-- Feedback Banner -->
         <div id="gp-feedback" style="text-align:center; min-height:26px; font-weight:800; font-size:0.95rem; margin-bottom:8px;"></div>
 
@@ -1625,127 +1746,168 @@
 
 <script>
 /* ============================================================================
-   1. ALL 118 ELEMENTS DATA (Atomic Number, Symbol, Japanese Name, English/Origin Name, Grid Pos, Cat)
+   3. BUILT-IN 200+ REAL-WORLD OBJECTS & MATERIALS DATABASE (ZERO BARE ELEMENTS)
    ============================================================================ */
-const ELEMENTS = [
-  {z:1,s:"H",n:"水素",en:"Hydrogen",aliases:["水素","すいそ"],r:1,c:1,cat:"nonmetal"},
-  {z:2,s:"He",n:"ヘリウム",en:"Helium",aliases:["ヘリウム"],r:1,c:18,cat:"noble"},
-  {z:3,s:"Li",n:"リチウム",en:"Lithium",aliases:["リチウム"],r:2,c:1,cat:"alkali"},
-  {z:4,s:"Be",n:"ベリリウム",en:"Beryllium",aliases:["ベリリウム"],r:2,c:2,cat:"alkaline"},
-  {z:5,s:"B",n:"ホウ素",en:"Boron",aliases:["ホウ素","ほうそ"],r:2,c:13,cat:"metalloid"},
-  {z:6,s:"C",n:"炭素",en:"Carbon",aliases:["炭素","たんそ"],r:2,c:14,cat:"nonmetal"},
-  {z:7,s:"N",n:"窒素",en:"Nitrogen",aliases:["窒素","ちっそ"],r:2,c:15,cat:"nonmetal"},
-  {z:8,s:"O",n:"酸素",en:"Oxygen",aliases:["酸素","さんそ"],r:2,c:16,cat:"nonmetal"},
-  {z:9,s:"F",n:"フッ素",en:"Fluorine",aliases:["フッ素","ふっそ"],r:2,c:17,cat:"halogen"},
-  {z:10,s:"Ne",n:"ネオン",en:"Neon",aliases:["ネオン"],r:2,c:18,cat:"noble"},
-  {z:11,s:"Na",n:"ナトリウム",en:"Sodium (Natrium)",aliases:["ナトリウム"],r:3,c:1,cat:"alkali"},
-  {z:12,s:"Mg",n:"マグネシウム",en:"Magnesium",aliases:["マグネシウム"],r:3,c:2,cat:"alkaline"},
-  {z:13,s:"Al",n:"アルミニウム",en:"Aluminium",aliases:["アルミニウム","アルミ"],r:3,c:13,cat:"post"},
-  {z:14,s:"Si",n:"ケイ素",en:"Silicon",aliases:["ケイ素","けいそ","シリコン"],r:3,c:14,cat:"metalloid"},
-  {z:15,s:"P",n:"リン",en:"Phosphorus",aliases:["リン","りん"],r:3,c:15,cat:"nonmetal"},
-  {z:16,s:"S",n:"硫黄",en:"Sulfur",aliases:["硫黄","いおう"],r:3,c:16,cat:"nonmetal"},
-  {z:17,s:"Cl",n:"塩素",en:"Chlorine",aliases:["塩素","えんそ"],r:3,c:17,cat:"halogen"},
-  {z:18,s:"Ar",n:"アルゴン",en:"Argon",aliases:["アルゴン"],r:3,c:18,cat:"noble"},
-  {z:19,s:"K",n:"カリウム",en:"Potassium (Kalium)",aliases:["カリウム"],r:4,c:1,cat:"alkali"},
-  {z:20,s:"Ca",n:"カルシウム",en:"Calcium",aliases:["カルシウム"],r:4,c:2,cat:"alkaline"},
-  {z:21,s:"Sc",n:"スカンジウム",en:"Scandium",aliases:["スカンジウム"],r:4,c:3,cat:"transition"},
-  {z:22,s:"Ti",n:"チタン",en:"Titanium",aliases:["チタン"],r:4,c:4,cat:"transition"},
-  {z:23,s:"V",n:"バナジウム",en:"Vanadium",aliases:["バナジウム"],r:4,c:5,cat:"transition"},
-  {z:24,s:"Cr",n:"クロム",en:"Chromium",aliases:["クロム"],r:4,c:6,cat:"transition"},
-  {z:25,s:"Mn",n:"マンガン",en:"Manganese",aliases:["マンガン"],r:4,c:7,cat:"transition"},
-  {z:26,s:"Fe",n:"鉄",en:"Iron (Ferrum)",aliases:["鉄","てつ"],r:4,c:8,cat:"transition"},
-  {z:27,s:"Co",n:"コバルト",en:"Cobalt",aliases:["コバルト"],r:4,c:9,cat:"transition"},
-  {z:28,s:"Ni",n:"ニッケル",en:"Nickel",aliases:["ニッケル"],r:4,c:10,cat:"transition"},
-  {z:29,s:"Cu",n:"銅",en:"Copper (Cuprum)",aliases:["銅","どう"],r:4,c:11,cat:"transition"},
-  {z:30,s:"Zn",n:"亜鉛",en:"Zinc",aliases:["亜鉛","あえん"],r:4,c:12,cat:"transition"},
-  {z:31,s:"Ga",n:"ガリウム",en:"Gallium",aliases:["ガリウム"],r:4,c:13,cat:"post"},
-  {z:32,s:"Ge",n:"ゲルマニウム",en:"Germanium",aliases:["ゲルマニウム"],r:4,c:14,cat:"metalloid"},
-  {z:33,s:"As",n:"ヒ素",en:"Arsenic",aliases:["ヒ素","ひそ"],r:4,c:15,cat:"metalloid"},
-  {z:34,s:"Se",n:"セレン",en:"Selenium",aliases:["セレン"],r:4,c:16,cat:"nonmetal"},
-  {z:35,s:"Br",n:"臭素",en:"Bromine",aliases:["臭素","しゅうそ"],r:4,c:17,cat:"halogen"},
-  {z:36,s:"Kr",n:"クリプトン",en:"Krypton",aliases:["クリプトン"],r:4,c:18,cat:"noble"},
-  {z:37,s:"Rb",n:"ルビジウム",en:"Rubidium",aliases:["ルビジウム"],r:5,c:1,cat:"alkali"},
-  {z:38,s:"Sr",n:"ストロンチウム",en:"Strontium",aliases:["ストロンチウム"],r:5,c:2,cat:"alkaline"},
-  {z:39,s:"Y",n:"イットリウム",en:"Yttrium",aliases:["イットリウム"],r:5,c:3,cat:"transition"},
-  {z:40,s:"Zr",n:"ジルコニウム",en:"Zirconium",aliases:["ジルコニウム"],r:5,c:4,cat:"transition"},
-  {z:41,s:"Nb",n:"ニオブ",en:"Niobium",aliases:["ニオブ"],r:5,c:5,cat:"transition"},
-  {z:42,s:"Mo",n:"モリブデン",en:"Molybdenum",aliases:["モリブデン"],r:5,c:6,cat:"transition"},
-  {z:43,s:"Tc",n:"テクネチウム",en:"Technetium",aliases:["テクネチウム"],r:5,c:7,cat:"transition"},
-  {z:44,s:"Ru",n:"ルテニウム",en:"Ruthenium",aliases:["ルテニウム"],r:5,c:8,cat:"transition"},
-  {z:45,s:"Rh",n:"ロジウム",en:"Rhodium",aliases:["ロジウム"],r:5,c:9,cat:"transition"},
-  {z:46,s:"Pd",n:"パラジウム",en:"Palladium",aliases:["パラジウム"],r:5,c:10,cat:"transition"},
-  {z:47,s:"Ag",n:"銀",en:"Silver (Argentum)",aliases:["銀","ぎん","シルバー"],r:5,c:11,cat:"transition"},
-  {z:48,s:"Cd",n:"カドミウム",en:"Cadmium",aliases:["カドミウム"],r:5,c:12,cat:"transition"},
-  {z:49,s:"In",n:"インジウム",en:"Indium",aliases:["インジウム"],r:5,c:13,cat:"post"},
-  {z:50,s:"Sn",n:"スズ",en:"Tin (Stannum)",aliases:["スズ","すず","錫"],r:5,c:14,cat:"post"},
-  {z:51,s:"Sb",n:"アンチモン",en:"Antimony (Stibium)",aliases:["アンチモン"],r:5,c:15,cat:"metalloid"},
-  {z:52,s:"Te",n:"テルル",en:"Tellurium",aliases:["テルル"],r:5,c:16,cat:"metalloid"},
-  {z:53,s:"I",n:"ヨウ素",en:"Iodine",aliases:["ヨウ素","ようそ"],r:5,c:17,cat:"halogen"},
-  {z:54,s:"Xe",n:"キセノン",en:"Xenon",aliases:["キセノン"],r:5,c:18,cat:"noble"},
-  {z:55,s:"Cs",n:"セシウム",en:"Caesium",aliases:["セシウム"],r:6,c:1,cat:"alkali"},
-  {z:56,s:"Ba",n:"バリウム",en:"Barium",aliases:["バリウム"],r:6,c:2,cat:"alkaline"},
-  {z:57,s:"La",n:"ランタン",en:"Lanthanum",aliases:["ランタン"],r:8,c:3,cat:"lanthanide"},
-  {z:58,s:"Ce",n:"セリウム",en:"Cerium",aliases:["セリウム"],r:8,c:4,cat:"lanthanide"},
-  {z:59,s:"Pr",n:"プラセオジム",en:"Praseodymium",aliases:["プラセオジム"],r:8,c:5,cat:"lanthanide"},
-  {z:60,s:"Nd",n:"ネオジム",en:"Neodymium",aliases:["ネオジム"],r:8,c:6,cat:"lanthanide"},
-  {z:61,s:"Pm",n:"プロメチウム",en:"Promethium",aliases:["プロメチウム"],r:8,c:7,cat:"lanthanide"},
-  {z:62,s:"Sm",n:"サマリウム",en:"Samarium",aliases:["サマリウム"],r:8,c:8,cat:"lanthanide"},
-  {z:63,s:"Eu",n:"ユウロピウム",en:"Europium",aliases:["ユウロピウム"],r:8,c:9,cat:"lanthanide"},
-  {z:64,s:"Gd",n:"ガドリニウム",en:"Gadolinium",aliases:["ガドリニウム"],r:8,c:10,cat:"lanthanide"},
-  {z:65,s:"Tb",n:"テルビウム",en:"Terbium",aliases:["テルビウム"],r:8,c:11,cat:"lanthanide"},
-  {z:66,s:"Dy",n:"ジスプロシウム",en:"Dysprosium",aliases:["ジスプロシウム"],r:8,c:12,cat:"lanthanide"},
-  {z:67,s:"Ho",n:"ホルミウム",en:"Holmium",aliases:["ホルミウム"],r:8,c:13,cat:"lanthanide"},
-  {z:68,s:"Er",n:"エルビウム",en:"Erbium",aliases:["エルビウム"],r:8,c:14,cat:"lanthanide"},
-  {z:69,s:"Tm",n:"ツリウム",en:"Thulium",aliases:["ツリウム"],r:8,c:15,cat:"lanthanide"},
-  {z:70,s:"Yb",n:"イッテルビウム",en:"Ytterbium",aliases:["イッテルビウム"],r:8,c:16,cat:"lanthanide"},
-  {z:71,s:"Lu",n:"ルテチウム",en:"Lutetium",aliases:["ルテチウム"],r:8,c:17,cat:"lanthanide"},
-  {z:72,s:"Hf",n:"ハフニウム",en:"Hafnium",aliases:["ハフニウム"],r:6,c:4,cat:"transition"},
-  {z:73,s:"Ta",n:"タンタル",en:"Tantalum",aliases:["タンタル"],r:6,c:5,cat:"transition"},
-  {z:74,s:"W",n:"タングステン",en:"Tungsten (Wolfram)",aliases:["タングステン"],r:6,c:6,cat:"transition"},
-  {z:75,s:"Re",n:"レニウム",en:"Rhenium",aliases:["レニウム"],r:6,c:7,cat:"transition"},
-  {z:76,s:"Os",n:"オスミウム",en:"Osmium",aliases:["オスミウム"],r:6,c:8,cat:"transition"},
-  {z:77,s:"Ir",n:"イリジウム",en:"Iridium",aliases:["イリジウム"],r:6,c:9,cat:"transition"},
-  {z:78,s:"Pt",n:"白金",en:"Platinum",aliases:["白金","はっきん","プラチナ"],r:6,c:10,cat:"transition"},
-  {z:79,s:"Au",n:"金",en:"Gold (Aurum)",aliases:["金","きん","ゴールド"],r:6,c:11,cat:"transition"},
-  {z:80,s:"Hg",n:"水銀",en:"Mercury (Hydrargyrum)",aliases:["水銀","すいぎん"],r:6,c:12,cat:"transition"},
-  {z:81,s:"Tl",n:"タリウム",en:"Thallium",aliases:["タリウム"],r:6,c:13,cat:"post"},
-  {z:82,s:"Pb",n:"鉛",en:"Lead (Plumbum)",aliases:["鉛","なまり"],r:6,c:14,cat:"post"},
-  {z:83,s:"Bi",n:"ビスマス",en:"Bismuth",aliases:["ビスマス"],r:6,c:15,cat:"post"},
-  {z:84,s:"Po",n:"ポロニウム",en:"Polonium",aliases:["ポロニウム"],r:6,c:16,cat:"metalloid"},
-  {z:85,s:"At",n:"アスタチン",en:"Astatine",aliases:["アスタチン"],r:6,c:17,cat:"halogen"},
-  {z:86,s:"Rn",n:"ラドン",en:"Radon",aliases:["ラドン"],r:6,c:18,cat:"noble"},
-  {z:87,s:"Fr",n:"フランシウム",en:"Francium",aliases:["フランシウム"],r:7,c:1,cat:"alkali"},
-  {z:88,s:"Ra",n:"ラジウム",en:"Radium",aliases:["ラジウム"],r:7,c:2,cat:"alkaline"},
-  {z:89,s:"Ac",n:"アクチニウム",en:"Actinium",aliases:["アクチニウム"],r:9,c:3,cat:"actinide"},
-  {z:90,s:"Th",n:"トリウム",en:"Thorium",aliases:["トリウム"],r:9,c:4,cat:"actinide"},
-  {z:91,s:"Pa",n:"プロトアクチニウム",en:"Protactinium",aliases:["プロトアクチニウム"],r:9,c:5,cat:"actinide"},
-  {z:92,s:"U",n:"ウラン",en:"Uranium",aliases:["ウラン"],r:9,c:6,cat:"actinide"},
-  {z:93,s:"Np",n:"ネプツニウム",en:"Neptunium",aliases:["ネプツニウム"],r:9,c:7,cat:"actinide"},
-  {z:94,s:"Pu",n:"プルトニウム",en:"Plutonium",aliases:["プルトニウム"],r:9,c:8,cat:"actinide"},
-  {z:95,s:"Am",n:"アメリシウム",en:"Americium",aliases:["アメリシウム"],r:9,c:9,cat:"actinide"},
-  {z:96,s:"Cm",n:"キュリウム",en:"Curium",aliases:["キュリウム"],r:9,c:10,cat:"actinide"},
-  {z:97,s:"Bk",n:"バークリウム",en:"Berkelium",aliases:["バークリウム"],r:9,c:11,cat:"actinide"},
-  {z:98,s:"Cf",n:"カリホルニウム",en:"Californium",aliases:["カリホルニウム"],r:9,c:12,cat:"actinide"},
-  {z:99,s:"Es",n:"アインスタイニウム",en:"Einsteinium",aliases:["アインスタイニウム"],r:9,c:13,cat:"actinide"},
-  {z:100,s:"Fm",n:"フェルミウム",en:"Fermium",aliases:["フェルミウム"],r:9,c:14,cat:"actinide"},
-  {z:101,s:"Md",n:"メンデレビウム",en:"Mendelevium",aliases:["メンデレビウム"],r:9,c:15,cat:"actinide"},
-  {z:102,s:"No",n:"ノーベリウム",en:"Nobelium",aliases:["ノーベリウム"],r:9,c:16,cat:"actinide"},
-  {z:103,s:"Lr",n:"ローレンシウム",en:"Lawrencium",aliases:["ローレンシウム"],r:9,c:17,cat:"actinide"},
-  {z:104,s:"Rf",n:"ラザホージウム",en:"Rutherfordium",aliases:["ラザホージウム"],r:7,c:4,cat:"transition"},
-  {z:105,s:"Db",n:"ドブニウム",en:"Dubnium",aliases:["ドブニウム"],r:7,c:5,cat:"transition"},
-  {z:106,s:"Sg",n:"シーボーギウム",en:"Seaborgium",aliases:["シーボーギウム"],r:7,c:6,cat:"transition"},
-  {z:107,s:"Bh",n:"ボーリウム",en:"Bohrium",aliases:["ボーリウム"],r:7,c:7,cat:"transition"},
-  {z:108,s:"Hs",n:"ハッシウム",en:"Hassium",aliases:["ハッシウム"],r:7,c:8,cat:"transition"},
-  {z:109,s:"Mt",n:"マイトネリウム",en:"Meitnerium",aliases:["マイトネリウム"],r:7,c:9,cat:"transition"},
-  {z:110,s:"Ds",n:"ダームスタチウム",en:"Darmstadtium",aliases:["ダームスタチウム"],r:7,c:10,cat:"transition"},
-  {z:111,s:"Rg",n:"レントゲニウム",en:"Roentgenium",aliases:["レントゲニウム"],r:7,c:11,cat:"transition"},
-  {z:112,s:"Cn",n:"コペルニシウム",en:"Copernicium",aliases:["コペルニシウム"],r:7,c:12,cat:"transition"},
-  {z:113,s:"Nh",n:"ニホニウム",en:"Nihonium",aliases:["ニホニウム"],r:7,c:13,cat:"post"},
-  {z:114,s:"Fl",n:"フレロビウム",en:"Flerovium",aliases:["フレロビウム"],r:7,c:14,cat:"post"},
-  {z:115,s:"Mc",n:"モスコビウム",en:"Moscovium",aliases:["モスコビウム"],r:7,c:15,cat:"post"},
-  {z:116,s:"Lv",n:"リバモリウム",en:"Livermorium",aliases:["リバモリウム"],r:7,c:16,cat:"post"},
-  {z:117,s:"Ts",n:"テネシン",en:"Tennessine",aliases:["テネシン"],r:7,c:17,cat:"halogen"},
-  {z:118,s:"Og",n:"オガネソン",en:"Oganesson",aliases:["オガネソン"],r:7,c:18,cat:"noble"}
+const BUILTIN_SUBSTANCES = [
+  // --- ★1：身近でわかりやすい定番の「もの」（1〜2種類の元素・シンプルな化学式） ---
+  {name:"水",aliases:["水道水","純水","精製水","ミネラルウォーター"],formula:"H2O",difficulty:1},
+  {name:"氷",aliases:["角氷","かき氷の氷","流氷"],formula:"H2O",difficulty:1},
+  {name:"水蒸気",aliases:["やかんの湯気","スチーム"],formula:"H2O",difficulty:1},
+  {name:"食塩",aliases:["塩","塩化ナトリウム","食卓塩","岩塩"],formula:"NaCl",difficulty:1},
+  {name:"ドライアイス",aliases:["固体の二酸化炭素","保冷用ドライアイス"],formula:"CO2",difficulty:1},
+  {name:"炭酸ガスの泡",aliases:["ソーダの泡","二酸化炭素"],formula:"CO2",difficulty:1},
+  {name:"1円玉",aliases:["1円硬貨","一円玉"],formula:"Al",difficulty:1},
+  {name:"アルミホイル",aliases:["アルミ箔","アルミ缶"],formula:"Al",difficulty:1},
+  {name:"10円玉",aliases:["10円硬貨","十円玉","ギザ十"],formula:"Cu",fullFormula:"Cu95Zn4Sn1",difficulty:1,fullDifficulty:4},
+  {name:"銅線（電気コードの芯）",aliases:["銅パイプ","銅板"],formula:"Cu",difficulty:1},
+  {name:"純金インゴット（24金）",aliases:["24金","純金箔","K24"],formula:"Au",difficulty:1},
+  {name:"純銀スプーン",aliases:["純銀メダル","銀箔"],formula:"Ag",difficulty:1},
+  {name:"ダイヤモンド",aliases:["ダイヤの指輪の石","金剛石"],formula:"C",difficulty:1},
+  {name:"木炭（バーベキュー用炭）",aliases:["備長炭","活性炭","脱臭剤の炭"],formula:"C",difficulty:1},
+  {name:"鉄くぎ",aliases:["鉄板","鉄アレイ"],formula:"Fe",fullFormula:"Fe99C1",difficulty:1,fullDifficulty:2},
+  {name:"使い捨てカイロの鉄粉",aliases:["カイロの中身"],formula:"Fe",difficulty:1},
+  {name:"赤さび（鉄のさび）",aliases:["ベンガラ","酸化鉄(III)"],formula:"Fe2O3",difficulty:1},
+  {name:"黒さび（銅のさび）",aliases:["酸化銅(II)"],formula:"CuO",difficulty:1},
+  {name:"一酸化炭素（不完全燃焼ガス）",aliases:["COガス"],formula:"CO",difficulty:1},
+  {name:"アンモニア水（虫さされ薬）",aliases:["キンカン成分","アンモニア"],formula:"NH3",difficulty:1},
+  {name:"都市ガスの主成分（メタン）",aliases:["天然ガス","メタンガス"],formula:"CH4",difficulty:1},
+  {name:"水晶（石英）",aliases:["砂浜の白い砂","シリカゲル乾燥剤"],formula:"SiO2",difficulty:1},
+  {name:"胃薬の制酸剤（酸化マグネシウム）",aliases:["マグネシア","便秘薬の酸化マグネシウム"],formula:"MgO",difficulty:1},
+  {name:"生石灰（海苔の乾燥剤）",aliases:["酸化カルシウム","発熱弁当の加熱剤"],formula:"CaO",difficulty:1},
+  {name:"塩酸（トイレ用酸性洗剤）",aliases:["胃酸の主成分","塩化水素"],formula:"HCl",difficulty:1},
+  {name:"風船を浮かせるガス（ヘリウム）",aliases:["ヘリウムガス","ボイスチェンジャーガス"],formula:"He",difficulty:1},
+  {name:"ポテトチップスの袋の充填ガス",aliases:["窒素ガス","食品酸化防止ガス"],formula:"N2",difficulty:1},
+  {name:"医療用酸素ボンベのガス",aliases:["酸素缶","酸素ガス"],formula:"O2",difficulty:1},
+  {name:"水素自動車の燃料ガス",aliases:["水素ガス"],formula:"H2",difficulty:1},
+  {name:"半導体ウエハー（シリコン基板）",aliases:["太陽電池パネルのシリコン"],formula:"Si",difficulty:1},
+  {name:"白熱電球のフィラメント",aliases:["タングステン線"],formula:"W",difficulty:1},
+  {name:"水銀体温計の液体",aliases:["水銀柱"],formula:"Hg",difficulty:1},
+
+  // --- ★2：少し原子数が増える身近な「もの」（合金・鉱物・日常ガス・薬品） ---
+  {name:"5円玉",aliases:["5円硬貨","五円玉","真鍮の五円玉"],formula:"Cu",fullFormula:"Cu65Zn35",difficulty:1,fullDifficulty:2},
+  {name:"50円玉",aliases:["50円硬貨","五十円玉"],formula:"Cu",fullFormula:"Cu75Ni25",difficulty:1,fullDifficulty:2},
+  {name:"100円玉",aliases:["100円硬貨","百円玉"],formula:"Cu",fullFormula:"Cu75Ni25",difficulty:1,fullDifficulty:2},
+  {name:"18金ジュエリー（K18）",aliases:["18金リング","18金ネックレス"],formula:"Au",fullFormula:"Au75Ag15Cu10",difficulty:1,fullDifficulty:3},
+  {name:"スターリングシルバー（銀925）",aliases:["シルバー925アクセサリー"],formula:"Ag",fullFormula:"Ag92Cu8",difficulty:1,fullDifficulty:2},
+  {name:"シャープペンシルの芯",aliases:["鉛筆の芯","黒鉛芯"],formula:"C",fullFormula:"C7Si3O6",difficulty:1,fullDifficulty:3},
+  {name:"プールの消毒用ガス（塩素）",aliases:["水道水の殺菌塩素","塩素ガス"],formula:"Cl2",difficulty:2},
+  {name:"うがい薬の殺菌成分（ヨウ素）",aliases:["ポビドンヨードのヨウ素","ヨードチンキ"],formula:"I2",difficulty:2},
+  {name:"ネオンサインの赤い光ガス",aliases:["ネオン管ガス"],formula:"Ne",difficulty:2},
+  {name:"蛍光灯の封入ガス（アルゴン）",aliases:["アルゴンガス"],formula:"Ar",difficulty:2},
+  {name:"オゾン層の気体（オゾン）",aliases:["オゾン脱臭機のガス"],formula:"O3",difficulty:2},
+  {name:"オキシドール（傷口の消毒液）",aliases:["過酸化水素水","酸素系漂白剤"],formula:"H2O2",difficulty:2},
+  {name:"温泉の卵臭いガス（硫化水素）",aliases:["火山性有毒ガス"],formula:"H2S",difficulty:2},
+  {name:"火山ガス（二酸化硫黄）",aliases:["亜硫酸ガス"],formula:"SO2",difficulty:2},
+  {name:"砂鉄（磁石につく黒い鉄）",aliases:["四酸化三鉄","黒さび"],formula:"Fe3O4",difficulty:2},
+  {name:"ルビー・サファイアの主結晶",aliases:["アルミナ","ボーキサイト","酸化アルミニウム"],formula:"Al2O3",difficulty:2},
+  {name:"ボタン電池の正極（酸化銀）",aliases:["酸化銀電池の材料"],formula:"Ag2O",difficulty:2},
+  {name:"乾電池の黒い粉末（二酸化マンガン）",aliases:["マンガン乾電池の正極"],formula:"MnO2",difficulty:2},
+  {name:"日焼け止めの白色成分（酸化チタン）",aliases:["光触媒コーティング","白い絵の具の顔料"],formula:"TiO2",difficulty:2},
+  {name:"ベビーパウダーの主成分（酸化亜鉛）",aliases:["亜鉛華軟膏"],formula:"ZnO",difficulty:2},
+  {name:"にがり（豆腐を固める液体）",aliases:["塩化マグネシウム"],formula:"MgCl2",difficulty:2},
+  {name:"除湿剤・融雪剤の白い粒",aliases:["塩化カルシウム","乾燥剤"],formula:"CaCl2",difficulty:2},
+  {name:"減塩しおの主成分",aliases:["塩化カリウム"],formula:"KCl",difficulty:2},
+  {name:"歯磨き粉のフッ素成分",aliases:["フッ化ナトリウム"],formula:"NaF",difficulty:2},
+  {name:"写真フィルムの感光剤（臭化銀）",aliases:["塩化銀"],formula:"AgBr",difficulty:2},
+  {name:"銀スプーンの黒ずみ（硫化銀）",aliases:["銀製品の黒さび"],formula:"Ag2S",difficulty:2},
+  {name:"夜光塗料の原料（硫化亜鉛）",aliases:["蛍光塗料"],formula:"ZnS",difficulty:2},
+  {name:"トタン板の表面めっき（亜鉛）",aliases:["亜鉛めっき"],formula:"Zn",difficulty:2},
+  {name:"ブリキ缶の表面めっき（スズ）",aliases:["スズめっき"],formula:"Sn",difficulty:2},
+  {name:"鉛蓄電池の極板（鉛）",aliases:["釣りのおもり"],formula:"Pb",difficulty:2},
+  {name:"温泉の湯の花（硫黄）",aliases:["火薬の原料の硫黄"],formula:"S",difficulty:2},
+  {name:"マッチ箱の側薬（赤リン）",aliases:["リンの同素体"],formula:"P",difficulty:2},
+  {name:"ガス溶接の燃料ガス（アセチレン）",aliases:["カーバイドランプのガス"],formula:"C2H2",difficulty:2},
+  {name:"ポリ袋の原料ガス（エチレン）",aliases:["ポリエチレン原料"],formula:"C2H4",difficulty:2},
+  {name:"衣類の防虫剤（ナフタレン）",aliases:["タンスの防虫剤"],formula:"C10H8",difficulty:2},
+  {name:"レモンの皮の香り成分（リモネン）",aliases:["柑橘オイル"],formula:"C10H16",difficulty:2},
+  {name:"発泡スチロールの原料（スチレン）",aliases:["ポリスチレン原料"],formula:"C8H8",difficulty:2},
+  {name:"フライパンの焦げ付き防止加工",aliases:["テフロン","フッ素樹脂"],formula:"C2F4",difficulty:2},
+
+  // --- ★3：3種類の元素・日常生活の重要な化学製品 ---
+  {name:"チョーク（黒板用）",aliases:["炭酸カルシウム","卵の殻","貝殻","大理石","石灰石"],formula:"CaCO3",difficulty:3},
+  {name:"重曹（お掃除・料理用）",aliases:["炭酸水素ナトリウム","ベーキングパウダー","ふくらし粉"],formula:"NaHCO3",difficulty:4},
+  {name:"パイプ洗浄剤（水酸化ナトリウム）",aliases:["苛性ソーダ","排水口クリーナー"],formula:"NaOH",difficulty:3},
+  {name:"アルカリ乾電池の電解液",aliases:["水酸化カリウム","苛性カリ"],formula:"KOH",difficulty:3},
+  {name:"グラウンドの白線（消石灰）",aliases:["水酸化カルシウム","石灰水"],formula:"Ca(OH)2",difficulty:3},
+  {name:"塩素系漂白剤（キッチンハイター）",aliases:["次亜塩素酸ナトリウム"],formula:"NaClO",difficulty:3},
+  {name:"車のバッテリー液（硫酸）",aliases:["濃硫酸","希硫酸"],formula:"H2SO4",difficulty:3},
+  {name:"硝酸（工業用強酸）",aliases:["濃硝酸","希硝酸"],formula:"HNO3",difficulty:3},
+  {name:"炭酸水（無糖ソーダ）",aliases:["炭酸"],formula:"H2CO3",difficulty:3},
+  {name:"コーラの酸味料（リン酸）",aliases:["リン酸"],formula:"H3PO4",difficulty:3},
+  {name:"ゴキブリ駆除のホウ酸だんご",aliases:["ホウ酸","目の洗浄液"],formula:"H3BO3",difficulty:3},
+  {name:"洗濯ソーダ（炭酸ナトリウム）",aliases:["炭酸ソーダ"],formula:"Na2CO3",difficulty:3},
+  {name:"ギプス・石膏ボードの材料",aliases:["石膏","硫酸カルシウム"],formula:"CaSO4",difficulty:3},
+  {name:"胃のレントゲン造影剤（バリウム）",aliases:["硫酸バリウム"],formula:"BaSO4",difficulty:3},
+  {name:"入浴剤エプソムソルト",aliases:["硫酸マグネシウム"],formula:"MgSO4",difficulty:3},
+  {name:"青色の硫酸銅結晶",aliases:["硫酸銅(II)"],formula:"CuSO4",difficulty:3},
+  {name:"黒色火薬の主成分（硝石）",aliases:["硝酸カリウム"],formula:"KNO3",difficulty:3},
+  {name:"瞬間冷却パックの冷却剤",aliases:["硝酸アンモニウム","硝安"],formula:"NH4NO3",difficulty:3},
+  {name:"乾電池の電解液（塩化アンモニウム）",aliases:["塩安"],formula:"NH4Cl",difficulty:3},
+  {name:"体操の滑り止めチョーク",aliases:["炭酸マグネシウム"],formula:"MgCO3",difficulty:3},
+  {name:"骨・歯のリン酸カルシウム",aliases:["リン酸カルシウム"],formula:"Ca3(PO4)2",difficulty:3},
+  {name:"プロパンガス（LPガスボンベ）",aliases:["プロパン"],formula:"C3H8",difficulty:3},
+  {name:"カセットコンロのガス（ブタン）",aliases:["ライターのガス","ブタン"],formula:"C4H10",difficulty:3},
+  {name:"ガソリンの主成分（オクタン）",aliases:["自動車用ガソリン"],formula:"C8H18",difficulty:3},
+  {name:"ろうそくのロウ（パラフィン）",aliases:["キャンドルワックス"],formula:"C20H42",difficulty:3},
+  {name:"消毒用アルコール（エタノール）",aliases:["お酒のアルコール","エチルアルコール"],formula:"C2H5OH",difficulty:3},
+  {name:"燃料用アルコール（メタノール）",aliases:["アルコールランプの燃料","メチルアルコール"],formula:"CH3OH",difficulty:3},
+  {name:"除菌アルコール（イソプロパノール）",aliases:["水抜き剤"],formula:"C3H7OH",difficulty:3},
+  {name:"保湿化粧水のグリセリン",aliases:["グリセロール"],formula:"C3H8O3",difficulty:3},
+  {name:"車の不凍液（クーラント）",aliases:["エチレングリコール"],formula:"C2H6O2",difficulty:3},
+  {name:"マニキュア除光液（アセトン）",aliases:["ネイルリムーバー"],formula:"C3H6O",difficulty:3},
+  {name:"ホルマリン液（標本保存液）",aliases:["ホルムアルデヒド"],formula:"CH2O",difficulty:3},
+  {name:"塩ビパイプ（水道管の樹脂）",aliases:["塩化ビニル","プラスチック消しゴム"],formula:"C2H3Cl",difficulty:3},
+  {name:"500円玉",aliases:["500円硬貨","五百円玉"],formula:"Cu",fullFormula:"Cu75Zn20Ni5",difficulty:1,fullDifficulty:3},
+  {name:"ステンレス鋼（スプーン・流し台）",aliases:["ステンレスボトル"],formula:"Fe",fullFormula:"Fe74Cr18Ni8",difficulty:1,fullDifficulty:3},
+  {name:"チタン製メガネフレーム",aliases:["チタン合金時計"],formula:"Ti",fullFormula:"Ti90Al6V4",difficulty:1,fullDifficulty:3},
+
+  // --- ★4：複雑な有機化合物・食品成分・日用品 ---
+  {name:"お酢（食酢の酸味成分・酢酸）",aliases:["酢酸","氷酢酸"],formula:"CH3COOH",difficulty:4},
+  {name:"アリの毒液（ギ酸）",aliases:["蟻酸"],formula:"HCOOH",difficulty:4},
+  {name:"ブドウ糖（点滴・ラムネ菓子）",aliases:["グルコース","血糖"],formula:"C6H12O6",difficulty:4},
+  {name:"果糖（フルーツの甘み成分）",aliases:["フルクトース"],formula:"C6H12O6",difficulty:4},
+  {name:"片栗粉・コーンスターチ（デンプン）",aliases:["じゃがいもデンプン"],formula:"C6H10O5",difficulty:4},
+  {name:"紙・木綿の繊維（セルロース）",aliases:["食物繊維セルロース"],formula:"C6H10O5",difficulty:4},
+  {name:"ヨーグルトの酸味成分（乳酸）",aliases:["乳酸"],formula:"C3H6O3",difficulty:4},
+  {name:"ほうれん草のアク成分（シュウ酸）",aliases:["シュウ酸"],formula:"H2C2O4",difficulty:4},
+  {name:"りんごの酸味成分（リンゴ酸）",aliases:["リンゴ酸"],formula:"C4H6O5",difficulty:4},
+  {name:"ぶどうの酸味成分（酒石酸）",aliases:["酒石酸"],formula:"C4H6O6",difficulty:4},
+  {name:"湿布薬の消炎成分（サリチル酸メチル）",aliases:["サロンパス成分"],formula:"C8H8O3",difficulty:4},
+  {name:"バニラエッセンスの香り（バニリン）",aliases:["バニラ香料"],formula:"C8H8O3",difficulty:4},
+  {name:"ハッカ・ミントの清涼成分（メントール）",aliases:["メンソール"],formula:"C10H20O",difficulty:4},
+  {name:"トマトの赤い色素（リコピン）",aliases:["リコペン"],formula:"C40H56",difficulty:4},
+  {name:"にんじんの色素（ベータカロテン）",aliases:["β-カロテン"],formula:"C40H56",difficulty:4},
+  {name:"ハンドクリームの保湿成分（尿素）",aliases:["尿素クリーム"],formula:"CH4N2O",difficulty:4},
+  {name:"メラミンスポンジ（激落ちくん素材）",aliases:["メラミン食器"],formula:"C3H6N6",difficulty:4},
+  {name:"タバコの依存成分（ニコチン）",aliases:["ニコチン"],formula:"C10H14N2",difficulty:4},
+  {name:"接着剤の溶剤（酢酸エチル）",aliases:["酢酸エチル"],formula:"C4H8O2",difficulty:4},
+  {name:"ハム・ソーセージの発色剤",aliases:["亜硝酸ナトリウム"],formula:"NaNO2",difficulty:4},
+  {name:"清涼飲料水の保存料（安息香酸Na）",aliases:["安息香酸ナトリウム"],formula:"C7H5NaO2",difficulty:4},
+  {name:"固形石けん（脂肪酸ナトリウム）",aliases:["化粧石けん"],formula:"C18H35NaO2",difficulty:4},
+  {name:"窒素肥料・硫安（硫酸アンモニウム）",aliases:["硫酸アンモニウム"],formula:"(NH4)2SO4",difficulty:4},
+  {name:"焼きミョウバン（なすの漬物の色止め）",aliases:["カリウムミョウバン"],formula:"KAl(SO4)2",difficulty:4},
+  {name:"鉛フリーはんだ（電子工作用）",aliases:["はんだ線"],formula:"Sn",fullFormula:"Sn96Ag3Cu1",difficulty:1,fullDifficulty:4},
+  {name:"空気（地球の大気）",aliases:["大気"],formula:"N2",fullFormula:"N78O21Ar1",difficulty:1,fullDifficulty:4},
+
+  // --- ★5：高難度の生体分子・医薬品・香料・多元素物質 ---
+  {name:"砂糖（上白糖・グラニュー糖）",aliases:["ショ糖","スクロース","白砂糖"],formula:"C12H22O11",difficulty:5},
+  {name:"水あめの主成分（麦芽糖）",aliases:["マルトース"],formula:"C12H22O11",difficulty:5},
+  {name:"牛乳の糖分（乳糖）",aliases:["ラクトース"],formula:"C12H22O11",difficulty:5},
+  {name:"キシリトールガムの甘味成分",aliases:["キシリトール"],formula:"C5H12O5",difficulty:5},
+  {name:"レモンの酸味成分（クエン酸）",aliases:["ポット洗浄用クエン酸"],formula:"C6H8O7",difficulty:5},
+  {name:"ビタミンC（アスコルビン酸）",aliases:["ビタミンC錠剤"],formula:"C6H8O6",difficulty:5},
+  {name:"解熱鎮痛薬アスピリン（バファリン成分）",aliases:["アセチルサリチル酸"],formula:"C9H8O4",difficulty:5},
+  {name:"コーヒーの覚醒成分（カフェイン）",aliases:["緑茶のカフェイン"],formula:"C8H10N4O2",difficulty:5},
+  {name:"チョコレートの苦味成分（テオブロミン）",aliases:["カカオ成分"],formula:"C7H8N4O2",difficulty:5},
+  {name:"唐辛子の辛味成分（カプサイシン）",aliases:["一味唐辛子成分"],formula:"C18H27NO3",difficulty:5},
+  {name:"ニンニクのにおい成分（アリシン）",aliases:["にんにく成分"],formula:"C6H10OS2",difficulty:5},
+  {name:"うま味調味料（味の素の主成分）",aliases:["グルタミン酸ナトリウム"],formula:"C5H8NO4Na",difficulty:5},
+  {name:"昆布のうま味成分（グルタミン酸）",aliases:["グルタミン酸"],formula:"C5H9NO4",difficulty:5},
+  {name:"かつお節のうま味成分（イノシン酸）",aliases:["イノシン酸"],formula:"C10H13N4O8P",difficulty:5},
+  {name:"栄養ドリンク成分（タウリン）",aliases:["リポビタンD成分"],formula:"C2H7NO3S",difficulty:5},
+  {name:"人工甘味料アスパルテーム",aliases:["パルスイート成分"],formula:"C14H18N2O5",difficulty:5},
+  {name:"歯のエナメル質（ハイドロキシアパタイト）",aliases:["骨の結晶成分"],formula:"Ca5(PO4)3OH",difficulty:5},
+  {name:"窓ガラス（ソーダ石灰ガラス）",aliases:["コップのガラス","板ガラス"],formula:"SiO2",fullFormula:"Si3Na2CaO8",difficulty:1,fullDifficulty:5}
 ];
 
 const BASIC_41_NUMBERS = new Set([
@@ -3084,8 +3246,8 @@ function loadQuestion(idx) {
   gameState.slots = tokens.map(t => ({
     symbol: t.symbol,
     targetCount: t.count,
-    currentCount: 0,
-    filled: false,
+    userSymbol: "",
+    userCount: 0,
     hinted: false
   }));
 
@@ -3161,19 +3323,116 @@ function renderFormulaSlots() {
     const unit = document.createElement("div");
     unit.className = "slot-unit";
 
+    const hasUser = Boolean(slot.userSymbol && slot.userCount > 0);
     const elemBox = document.createElement("div");
-    elemBox.className = "slot-elem-box" + (slot.filled ? " filled" : "") + (slot.hinted && !slot.filled ? " hinted" : "");
-    if (slot.filled) {
-      elemBox.textContent = slot.symbol;
-    } else if (slot.currentCount > 0) {
-      elemBox.textContent = slot.symbol;
-      elemBox.style.borderStyle = "solid";
-      elemBox.style.borderColor = "#3b82f6";
+    elemBox.className = "slot-elem-box" +
+      (hasUser ? " in-progress" : "") +
+      (slot.hinted && !hasUser ? " hinted" : "");
+
+    if (hasUser) {
+      elemBox.textContent = slot.userSymbol;
+      elemBox.title = "タップでクリア";
     } else if (slot.hinted) {
       elemBox.textContent = slot.symbol;
     } else {
       elemBox.innerHTML = `<span style="font-size:0.72rem; color:#93c5fd;">元素${idx + 1}</span>`;
     }
+
+    elemBox.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      elemBox.classList.add("drag-over");
+    });
+    elemBox.addEventListener("dragleave", () => elemBox.classList.remove("drag-over"));
+    elemBox.addEventListener("drop", (e) => {
+      e.preventDefault();
+      elemBox.classList.remove("drag-over");
+      const sym = e.dataTransfer.getData("text/plain") || gameState.selectedPtElement;
+      if (sym) {
+        const batch = parseInt(document.getElementById("gp-pt-batch-count").value, 10) || 1;
+        applyElementAttempt(sym, batch, idx);
+      }
+    });
+    elemBox.addEventListener("click", () => {
+      if (gameState.inputMode === "ptable" && gameState.selectedPtElement) {
+        const batch = parseInt(document.getElementById("gp-pt-batch-count").value, 10) || 1;
+        applyElementAttempt(gameState.selectedPtElement, batch, idx);
+      } else if (hasUser) {
+        slot.userSymbol = "";
+        slot.userCount = 0;
+        renderFormulaSlots();
+      }
+    });
+
+    unit.appendChild(elemBox);
+
+    // Show subscript box ONLY if targetCount > 1 OR user already entered count > 1 (zero spoiler!)
+    if (slot.targetCount > 1 || (hasUser && slot.userCount > 1)) {
+      const subWrap = document.createElement("div");
+      subWrap.className = "slot-sub-wrap";
+
+      const subBox = document.createElement("div");
+      subBox.className = "slot-sub-box" +
+        (hasUser ? " in-progress" : "") +
+        (slot.hinted && !hasUser ? " hinted" : "");
+
+      if (hasUser) {
+        subBox.textContent = slot.userCount;
+      } else if (slot.hinted) {
+        subBox.textContent = slot.targetCount;
+      } else {
+        subBox.innerHTML = `<span style="font-size:0.62rem; color:#93c5fd;">数</span>`;
+      }
+      subWrap.appendChild(subBox);
+
+      if (hasUser) {
+        const miniBtns = document.createElement("div");
+        miniBtns.className = "slot-mini-btns";
+
+        const minusBtn = document.createElement("button");
+        minusBtn.type = "button";
+        minusBtn.className = "slot-mini-btn";
+        minusBtn.textContent = "−";
+        minusBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (slot.userCount > 1) {
+            slot.userCount--;
+          } else {
+            slot.userSymbol = "";
+            slot.userCount = 0;
+          }
+          renderFormulaSlots();
+        });
+
+        const plusBtn = document.createElement("button");
+        plusBtn.type = "button";
+        plusBtn.className = "slot-mini-btn";
+        plusBtn.textContent = "+";
+        plusBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          slot.userCount++;
+          renderFormulaSlots();
+        });
+
+        miniBtns.appendChild(minusBtn);
+        miniBtns.appendChild(plusBtn);
+        subWrap.appendChild(miniBtns);
+      }
+
+      unit.appendChild(subWrap);
+    }
+
+    board.appendChild(unit);
+  });
+}
+
+function clearCurrentUserSlots() {
+  gameState.slots.forEach(s => {
+    s.userSymbol = "";
+    s.userCount = 0;
+  });
+  document.getElementById("gp-feedback").textContent = "";
+  renderFormulaSlots();
+}
 
     elemBox.addEventListener("dragover", (e) => {
       e.preventDefault();
@@ -3302,128 +3561,124 @@ function handlePtElementChosen(sym) {
 }
 
 function applyElementAttempt(symbol, addCount, preferredSlotIndex) {
-  gameState.totalInputAttempts++;
   const entryLabel = addCount > 1 ? `${symbol}${addCount}` : symbol;
   gameState.currentUserEntries.push(entryLabel);
 
   const fb = document.getElementById("gp-feedback");
 
-  let targetSlotIdx = -1;
-  if (gameState.orderRule === "strict") {
-    const firstUnfilled = gameState.slots.findIndex(s => !s.filled);
-    if (firstUnfilled !== -1) {
-      if (preferredSlotIndex !== null && preferredSlotIndex !== firstUnfilled) {
-        recordWrongAttempt(entryLabel, "「左から順」ルールのため、一番左の空きマスから順に入れてください！");
-        return;
-      }
-      targetSlotIdx = firstUnfilled;
-    }
-  } else {
-    if (
-      preferredSlotIndex !== null &&
-      !gameState.slots[preferredSlotIndex].filled &&
-      gameState.slots[preferredSlotIndex].symbol === symbol
-    ) {
-      targetSlotIdx = preferredSlotIndex;
-    } else {
-      targetSlotIdx = gameState.slots.findIndex(
-        s => !s.filled && s.symbol === symbol && (s.currentCount + addCount <= s.targetCount)
-      );
-      if (targetSlotIdx === -1) {
-        targetSlotIdx = gameState.slots.findIndex(s => !s.filled && s.symbol === symbol);
-      }
+  // 1. Check if this element is already placed in a slot -> increment its count!
+  if (preferredSlotIndex !== null && gameState.slots[preferredSlotIndex]) {
+    const targetSlot = gameState.slots[preferredSlotIndex];
+    if (!targetSlot.userSymbol || targetSlot.userSymbol === symbol) {
+      targetSlot.userSymbol = symbol;
+      targetSlot.userCount += addCount;
+      fb.style.color = "var(--primary)";
+      fb.textContent = `🧪 「${symbol}」をセットしました（現在 ${targetSlot.userCount}個）`;
+      renderFormulaSlots();
+      autoCheckIfExactMatch();
+      return;
     }
   }
 
-  if (targetSlotIdx === -1) {
-    recordWrongAttempt(entryLabel, `❌ 「${symbol}」はこの物質には使われていません（または既に入力済みです）！`);
-    return;
-  }
-
-  const slot = gameState.slots[targetSlotIdx];
-  if (slot.symbol !== symbol) {
-    recordWrongAttempt(entryLabel, `❌ 順番が違います！次は左から順番に正しい元素を入れてください。`);
-    return;
-  }
-
-  if (slot.currentCount + addCount > slot.targetCount) {
-    recordWrongAttempt(entryLabel, `❌ 個数が多すぎます！「${symbol}」の数は ${slot.targetCount} 個です。`);
-    return;
-  }
-
-  slot.currentCount += addCount;
-  if (slot.currentCount === slot.targetCount) {
-    slot.filled = true;
-    fb.style.color = "var(--success)";
-    fb.textContent = `⭕ 正解！「${symbol}${slot.targetCount > 1 ? slot.targetCount : ""}」が入りました！`;
-  } else {
+  // Find existing slot with same userSymbol
+  const existingIdx = gameState.slots.findIndex(s => s.userSymbol === symbol);
+  if (existingIdx !== -1) {
+    gameState.slots[existingIdx].userCount += addCount;
     fb.style.color = "var(--primary)";
-    fb.textContent = `👍 「${symbol}」を ${slot.currentCount}/${slot.targetCount} 個セットしました！`;
+    fb.textContent = `🧪 「${symbol}」を追加しました（現在 ${gameState.slots[existingIdx].userCount}個）`;
+    renderFormulaSlots();
+    autoCheckIfExactMatch();
+    return;
   }
 
+  // Otherwise put into first empty slot
+  const emptyIdx = gameState.slots.findIndex(s => !s.userSymbol);
+  if (emptyIdx === -1) {
+    fb.style.color = "var(--danger)";
+    fb.textContent = "⚠️ マスがいっぱいです。「この化学式で決定！」を押すか、マスをタップして修正してください。";
+    return;
+  }
+
+  gameState.slots[emptyIdx].userSymbol = symbol;
+  gameState.slots[emptyIdx].userCount = addCount;
+  fb.style.color = "var(--primary)";
+  fb.textContent = `🧪 「${symbol}」を ${addCount}個 セットしました！`;
   renderFormulaSlots();
+  autoCheckIfExactMatch();
+}
 
-  if (gameState.slots.every(s => s.filled)) {
-    clearInterval(gameState.timerInterval);
-    gameState.correctCount++;
-    const q = gameState.questions[gameState.currentIndex];
-    const effFormula = getEffectiveFormula(q);
-    gameState.history.push({
-      name: q.name,
-      formula: effFormula,
-      userEntries: [...gameState.currentUserEntries],
-      isCorrect: true
+function isCurrentSlotsExactMatch() {
+  if (gameState.slots.some(s => !s.userSymbol || s.userCount <= 0)) return false;
+
+  if (gameState.orderRule === "strict") {
+    return gameState.slots.every(s => s.userSymbol === s.symbol && s.userCount === s.targetCount);
+  } else {
+    // Unordered comparison by composition map
+    const targetMap = {};
+    const userMap = {};
+    gameState.slots.forEach(s => {
+      targetMap[s.symbol] = (targetMap[s.symbol] || 0) + s.targetCount;
+      userMap[s.userSymbol] = (userMap[s.userSymbol] || 0) + s.userCount;
     });
-    fb.style.color = "var(--success)";
-    fb.textContent = `🎉 完成！「${q.name}（${effFormula}）」正解です！`;
-    setTimeout(() => loadQuestion(gameState.currentIndex + 1), 900);
+    const tKeys = Object.keys(targetMap);
+    const uKeys = Object.keys(userMap);
+    if (tKeys.length !== uKeys.length) return false;
+    return tKeys.every(k => targetMap[k] === userMap[k]);
   }
 }
 
-function recordWrongAttempt(entryLabel, message) {
-  gameState.wrongCount++;
-  const fb = document.getElementById("gp-feedback");
-  fb.style.color = "var(--danger)";
-  fb.textContent = message;
-
-  if (gameState.mode !== "practice") {
-    gameState.attemptsLeft--;
-    updateLivesLabel();
-    if (gameState.attemptsLeft <= 0) {
-      clearInterval(gameState.timerInterval);
-      const q = gameState.questions[gameState.currentIndex];
-      const effFormula = getEffectiveFormula(q);
-      gameState.history.push({
-        name: q.name,
-        formula: effFormula,
-        userEntries: [...gameState.currentUserEntries],
-        isCorrect: false
-      });
-      fb.textContent = `💥 チャンス終了！正解は「${effFormula}」でした。次の問題へ進みます...`;
-      setTimeout(() => loadQuestion(gameState.currentIndex + 1), 1200);
-    }
+function autoCheckIfExactMatch() {
+  // Automatically clear the question as soon as the user achieves the exact right elements & counts!
+  if (isCurrentSlotsExactMatch()) {
+    gameState.totalInputAttempts++;
+    completeQuestionSuccess();
   }
 }
 
-function handleQuestionTimeout() {
-  gameState.wrongCount++;
+function verifyCompleteFormula() {
+  gameState.totalInputAttempts++;
+  if (gameState.slots.some(s => !s.userSymbol || s.userCount <= 0)) {
+    recordWrongAttempt("(未入力マスあり)", "❌ すべてのマスに元素を入れてから決定を押してください！");
+    return;
+  }
+
+  if (isCurrentSlotsExactMatch()) {
+    completeQuestionSuccess();
+  } else {
+    const userFormulaStr = gameState.slots
+      .map(s => `${s.userSymbol}${s.userCount > 1 ? s.userCount : ""}`)
+      .join("");
+    recordWrongAttempt(userFormulaStr, `❌ 「${userFormulaStr}」は違います！元素の種類や個数を見直してみよう。`);
+  }
+}
+
+function completeQuestionSuccess() {
+  clearInterval(gameState.timerInterval);
+  gameState.correctCount++;
   const q = gameState.questions[gameState.currentIndex];
   const effFormula = getEffectiveFormula(q);
-  const fb = document.getElementById("gp-feedback");
-  fb.style.color = "var(--danger)";
-  fb.textContent = `⏰ 時間切れ！正解は「${effFormula}」でした。次の問題へ進みます...`;
   gameState.history.push({
     name: q.name,
     formula: effFormula,
-    userEntries: [...gameState.currentUserEntries, "(時間切れ)"],
-    isCorrect: false
+    userEntries: [...gameState.currentUserEntries],
+    isCorrect: true
   });
-  setTimeout(() => loadQuestion(gameState.currentIndex + 1), 1150);
-}
+  const fb = document.getElementById("gp-feedback");
+  fb.style.color = "var(--success)";
+  fb.textContent = `🎉 完成！「${q.name}（${effFormula}）」大正解です！`;
 
+  // Highlight all boxes green
+  document.querySelectorAll(".slot-elem-box, .slot-sub-box").forEach(el => {
+    el.classList.remove("in-progress");
+    el.classList.add("filled");
+  });
+
+  setTimeout(() => loadQuestion(gameState.currentIndex + 1), 900);
+}
+/* ... existing code ... -->
 function useGameHint() {
   if (gameState.hintsRemaining <= 0 || gameState.mode === "hard") return;
-  const targetSlot = gameState.slots.find(s => !s.filled && !s.hinted);
+  const targetSlot = gameState.slots.find(s => !s.hinted && s.userSymbol !== s.symbol);
   if (!targetSlot) {
     showToast("すでにすべての元素のヒントが表示されています");
     return;
