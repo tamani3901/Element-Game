@@ -663,12 +663,17 @@
       <span>🧪</span>
       <span>化学式確認＆元素合体ラボ</span>
     </div>
-    <nav class="nav-tabs">
-      <button class="nav-btn active" data-view="home" onclick="switchView('home')">🏠 ホーム</button>
-      <button class="nav-btn" data-view="lookup-name" onclick="switchView('lookup-name')">🔍 物質名→化学式</button>
-      <button class="nav-btn" data-view="lookup-formula" onclick="switchView('lookup-formula')">⚗️ 化学式→できる物</button>
-      <button class="nav-btn" data-view="game" onclick="switchView('game')">🎮 元素合体ゲーム</button>
-    </nav>
+    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+      <button id="global-comp-toggle" class="nav-btn" style="background:rgba(255,255,255,0.24); border-color:#fde047; color:#fef08a;" onclick="toggleIncludeSubComponents()" title="10円玉やガラスなどの主成分以外も含めるか切り替えます">
+        ⚗️ 成分表示：<span id="global-comp-label">主成分のみ</span>
+      </button>
+      <nav class="nav-tabs">
+        <button class="nav-btn active" data-view="home" onclick="switchView('home')">🏠 ホーム</button>
+        <button class="nav-btn" data-view="lookup-name" onclick="switchView('lookup-name')">🔍 物質名→化学式</button>
+        <button class="nav-btn" data-view="lookup-formula" onclick="switchView('lookup-formula')">⚗️ 化学式→できる物</button>
+        <button class="nav-btn" data-view="game" onclick="switchView('game')">🎮 元素合体ゲーム</button>
+      </nav>
+    </div>
   </div>
 </header>
 
@@ -873,12 +878,20 @@
               <button class="choice-pill" data-val="strict">➡️ 化学式の左から順</button>
             </div>
           </div>
+
+          <div class="option-group">
+            <span class="option-label">6. 主成分以外の元素も含めるか（10円玉・ガラス等）</span>
+            <div class="chip-select" id="opt-comp-mode">
+              <button class="choice-pill selected" data-val="main">🎯 主成分のみ（基本）</button>
+              <button class="choice-pill" data-val="all">🔬 主成分以外も含める（全成分）</button>
+            </div>
+          </div>
         </div>
       </div>
 
       <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;">
 
-      <span class="option-label">6. モードを選んでゲーム開始！</span>
+      <span class="option-label">7. モードを選んでゲーム開始！</span>
       <div class="grid-3">
         <div class="mode-card" style="padding:16px;" onclick="startGame('practice')">
           <div>
@@ -928,7 +941,7 @@
 
           <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
             <button id="gp-hint-btn" class="btn btn-accent btn-sm" onclick="useGameHint()">💡 ヒント (残り1回)</button>
-            <button class="btn btn-outline btn-sm" style="border-color:#dc2626; color:#dc2626;" onclick="endGameEarly()">⏹ ゲームを途中で終了</button>
+            <button class="btn btn-outline btn-sm" style="border-color:#dc2626; color:#dc2626;" onclick="endGameEarly()">⏹ ゲームを終了する</button>
           </div>
         </div>
 
@@ -1253,45 +1266,98 @@ ELEMENTS.forEach(el => {
 });
 
 /* ============================================================================
-   2. BUILT-IN 210+ EVERYDAY & SCHOOL SUBSTANCES DATABASE
+   2. BUILT-IN 210+ EVERYDAY & SCHOOL SUBSTANCES DATABASE (WITH SUB-COMPONENTS)
    ============================================================================ */
+let includeSubComponents = false;
+
+function getEffectiveFormula(item) {
+  if (includeSubComponents && item.fullFormula) {
+    return item.fullFormula;
+  }
+  return item.formula;
+}
+
+function getEffectiveDifficulty(item) {
+  if (includeSubComponents && item.fullDifficulty) {
+    return item.fullDifficulty;
+  }
+  return item.difficulty;
+}
+
+function toggleIncludeSubComponents(forceVal) {
+  if (typeof forceVal === "boolean") {
+    includeSubComponents = forceVal;
+  } else {
+    includeSubComponents = !includeSubComponents;
+  }
+  const lbl = document.getElementById("global-comp-label");
+  const btn = document.getElementById("global-comp-toggle");
+  if (lbl) lbl.textContent = includeSubComponents ? "主成分以外も含む" : "主成分のみ";
+  if (btn) {
+    btn.style.background = includeSubComponents ? "#f59e0b" : "rgba(255,255,255,0.24)";
+    btn.style.color = includeSubComponents ? "#ffffff" : "#fef08a";
+  }
+  // Sync game setup pills
+  const compGroup = document.getElementById("opt-comp-mode");
+  if (compGroup) {
+    compGroup.querySelectorAll(".choice-pill").forEach(p => {
+      p.classList.toggle("selected", p.dataset.val === (includeSubComponents ? "all" : "main"));
+    });
+  }
+  runNameSearch();
+  runFormulaSearch();
+  showToast(includeSubComponents
+    ? "🔬 「主成分以外も含める（全成分モード）」に切り替えました"
+    : "🎯 「主成分のみ」モードに切り替えました");
+}
+
 const BUILTIN_SUBSTANCES = [
-  // --- 金属・単体・身近な硬貨や素材 (★1〜★2) ---
-  {name:"10円玉（銅）",aliases:["10円硬貨","銅貨","銅","銅線","銅板"],formula:"Cu",difficulty:1,desc:"10円玉の主成分（約95%が銅）。電気や熱を非常に良く通す赤い金属。"},
-  {name:"1円玉（アルミニウム）",aliases:["1円硬貨","アルミホイル","アルミ缶","アルミニウム"],formula:"Al",difficulty:1,desc:"1円玉やアルミホイルに使われる軽くてさびにくい金属。"},
-  {name:"鉄",aliases:["鉄くぎ","スチール缶","鉄板","フライパンの鉄"],formula:"Fe",difficulty:1,desc:"電車・建築・鍋などに使われる最も身近な金属。磁石につく。"},
-  {name:"金",aliases:["金箔","純金","ゴールド","金メダル"],formula:"Au",difficulty:1,desc:"美しい光沢を持ち、酸にも溶けにくくさびない貴金属。"},
-  {name:"銀",aliases:["シルバー","銀食器","銀メダル"],formula:"Ag",difficulty:1,desc:"すべての金属の中で電気と熱の伝導率が最も高い白く輝く金属。"},
-  {name:"白金（プラチナ）",aliases:["プラチナ","結婚指輪のプラチナ"],formula:"Pt",difficulty:1,desc:"宝飾品や自動車の排ガス浄化触媒に使われる希少な貴金属。"},
-  {name:"亜鉛",aliases:["トタンのめっき","亜鉛板"],formula:"Zn",difficulty:1,desc:"乾電池の負極や鉄のさび止めめっき（トタン）に使われる金属。"},
-  {name:"チタン",aliases:["チタンフレーム","メガネのチタン"],formula:"Ti",difficulty:1,desc:"軽くて強く、海水でもさびないためメガネや航空機に使われる金属。"},
-  {name:"ニッケル",aliases:["50円玉のニッケル","100円玉のニッケル"],formula:"Ni",difficulty:1,desc:"50円玉や100円玉（白銅）に含まれる銀白色の金属。"},
-  {name:"スズ",aliases:["ブリキのめっき","錫器"],formula:"Sn",difficulty:1,desc:"ブリキ缶の表面めっきやはんだの原料に使われるやわらかい金属。"},
-  {name:"鉛",aliases:["釣りのおもり","鉛蓄電池の極板"],formula:"Pb",difficulty:1,desc:"非常に重くてやわらかく、放射線遮蔽材やバッテリーに使われる金属。"},
-  {name:"水銀",aliases:["昔の水銀体温計","水銀灯"],formula:"Hg",difficulty:1,desc:"常温で唯一液体の金属。"},
-  {name:"タングステン",aliases:["白熱電球のフィラメント"],formula:"W",difficulty:1,desc:"金属の中で最も融点（約3422℃）が高く、電球のフィラメントに使われる。"},
-  {name:"マグネシウム",aliases:["マグネシウムリボン","にがり成分の金属"],formula:"Mg",difficulty:1,desc:"燃やすとまぶしい白い光を出す軽い金属。"},
-  {name:"ナトリウム",aliases:["金属ナトリウム"],formula:"Na",difficulty:1,desc:"水と激しく反応して水素を出すやわらかいアルカリ金属。"},
-  {name:"カリウム",aliases:["金属カリウム"],formula:"K",difficulty:1,desc:"植物の三大栄養素の一つでもあり、単体は水と激しく反応する金属。"},
-  {name:"カルシウム",aliases:["金属カルシウム"],formula:"Ca",difficulty:1,desc:"骨や歯の主成分として知られるアルカリ土類金属。"},
-  {name:"鉛筆の芯（黒鉛）",aliases:["黒鉛","グラファイト","シャーペンの芯"],formula:"C",difficulty:1,desc:"炭素原子が層状に並んだ物質。非金属だが電気をよく通す。"},
-  {name:"ダイヤモンド",aliases:["ダイヤ","金剛石"],formula:"C",difficulty:1,desc:"炭素原子が正四面体構造で強く結びついた地球上で最も硬い天然鉱物。"},
-  {name:"活性炭",aliases:["木炭","備長炭","脱臭剤の炭"],formula:"C",difficulty:1,desc:"無数の小さな穴を持つ炭素で、においや不純物を吸着する。"},
-  {name:"硫黄",aliases:["温泉の硫黄","ゆおう"],formula:"S",difficulty:1,desc:"火山の噴気孔付近で見られる黄色い固体。火薬やゴムの原料になる。"},
-  {name:"ケイ素（シリコン）",aliases:["半導体シリコン","シリコンウエハー"],formula:"Si",difficulty:1,desc:"パソコンやスマホの半導体チップに使われる半金属元素。"},
-  {name:"ヘリウム風船（ヘリウム）",aliases:["ヘリウムガス","ヘリウム"],formula:"He",difficulty:1,desc:"空気より軽く燃えないため、浮く風船や飛行船に入れられる希ガス。"},
-  {name:"ネオンサイン（ネオン）",aliases:["ネオンガス","ネオン"],formula:"Ne",difficulty:1,desc:"電気を流すと赤橙色に光り、ネオンサインに使われる希ガス。"},
-  {name:"アルゴン",aliases:["蛍光灯の封入ガス","アルゴンガス"],formula:"Ar",difficulty:1,desc:"空気中に約0.93%含まれる希ガスで、電球や溶接の保護ガスに使われる。"},
+  // --- 金属・単体・身近な硬貨や素材（主成分 vs 全成分対応） ---
+  {name:"10円玉",aliases:["10円硬貨","銅貨","ギザ十"],formula:"Cu",fullFormula:"Cu95Zn4Sn1",difficulty:1,fullDifficulty:4,gamePrompt:"日本の10円硬貨の金属",desc:"主成分は銅（約95%）で、副成分として亜鉛（3〜4%）・スズ（1〜2%）を含む青銅合金です。"},
+  {name:"5円玉",aliases:["5円硬貨","黄銅貨","真鍮"],formula:"Cu",fullFormula:"Cu65Zn35",difficulty:1,fullDifficulty:3,gamePrompt:"穴のあいた日本の5円硬貨の金属",desc:"銅（60〜70%）と亜鉛（30〜40%）からなる黄銅（真鍮）で作られています。"},
+  {name:"50円玉・100円玉",aliases:["50円硬貨","100円硬貨","白銅貨"],formula:"Cu",fullFormula:"Cu3Ni",difficulty:1,fullDifficulty:3,gamePrompt:"日本の50円・100円硬貨の白銅合金",desc:"銅75%とニッケル25%（原子比およそ3:1）の白銅で作られています。"},
+  {name:"500円玉",aliases:["500円硬貨","ニッケル黄銅"],formula:"Cu",fullFormula:"Cu75Zn20Ni5",difficulty:1,fullDifficulty:4,gamePrompt:"日本の500円硬貨の合金",desc:"銅（75%）・亜鉛（20%）・ニッケル（5%）のニッケル黄銅が主体の硬貨です。"},
+  {name:"1円玉",aliases:["1円硬貨","アルミホイル","アルミ缶"],formula:"Al",difficulty:1,gamePrompt:"水に浮くほど軽い1円硬貨の金属",desc:"純度ほぼ100%のアルミニウムで作られている軽くてさびにくい金属です。"},
+  {name:"ステンレス鋼（スプーン・シンク）",aliases:["ステンレス","スプーンの金属","キッチンのシンク"],formula:"Fe",fullFormula:"Fe74Cr18Ni8",difficulty:1,fullDifficulty:4,gamePrompt:"さびにくい台所シンクやスプーンの合金",desc:"主成分の鉄（Fe）にクロム（Cr）やニッケル（Ni）を混ぜてさびにくくした合金です。"},
+  {name:"はんだ（電子工作の接合金属）",aliases:["はんだ","鉛フリーはんだ"],formula:"Sn",fullFormula:"Sn96Ag3Cu1",difficulty:1,fullDifficulty:4,gamePrompt:"電子基板の部品をくっつける合金",desc:"主成分のスズ（Sn）に銀（Ag）や銅（Cu）を配合した低融点合金です。"},
+  {name:"鉄",aliases:["鉄くぎ","スチール缶","鉄板","フライパンの鉄"],formula:"Fe",fullFormula:"Fe99C1",difficulty:1,fullDifficulty:2,gamePrompt:"磁石につく最も身近な構造用金属",desc:"純鉄のほかに微量の炭素（C）を含む鋼（スチール）として広く使われます。"},
+  {name:"金",aliases:["金箔","純金","ゴールド","18金"],formula:"Au",fullFormula:"Au75Ag15Cu10",difficulty:1,fullDifficulty:4,gamePrompt:"酸にも溶けず輝きを保つ貴金属",desc:"純金はAuですが、宝飾用の18金などでは強度を高めるため銀（Ag）や銅（Cu）を混ぜます。"},
+  {name:"銀",aliases:["シルバー","銀食器","スターリングシルバー"],formula:"Ag",fullFormula:"Ag92Cu8",difficulty:1,fullDifficulty:3,gamePrompt:"電気と熱を最もよく通す白い貴金属",desc:"純銀はAg、食器やアクセサリー用のシルバー925は銀に銅（Cu）を加えた合金です。"},
+  {name:"白金（プラチナ）",aliases:["プラチナ","指輪のプラチナ"],formula:"Pt",fullFormula:"Pt90Pd10",difficulty:1,fullDifficulty:3,gamePrompt:"排ガス浄化触媒や高級指輪の貴金属",desc:"主成分は白金（Pt）で、宝飾品ではパラジウム（Pd）などを配合することがあります。"},
+  {name:"亜鉛",aliases:["トタンのめっき","亜鉛板"],formula:"Zn",difficulty:1,gamePrompt:"鉄のさび止めめっき（トタン）の金属",desc:"乾電池の負極や鉄のさび止めめっき（トタン）に使われる金属。"},
+  {name:"チタン",aliases:["チタンフレーム","メガネのチタン"],formula:"Ti",difficulty:1,gamePrompt:"軽くて強く海水でもさびない眼鏡フレームの金属",desc:"軽くて強く、海水でもさびないためメガネや航空機に使われる金属。"},
+  {name:"ニッケル",aliases:["ニッケルめっき","磁石の材料"],formula:"Ni",difficulty:1,gamePrompt:"硬貨の合金や強力磁石の材料になる銀白色の金属",desc:"50円玉や100円玉（白銅）やめっき加工に含まれる銀白色の金属。"},
+  {name:"スズ",aliases:["ブリキのめっき","錫器"],formula:"Sn",difficulty:1,gamePrompt:"ブリキ缶の表面めっきに使われるやわらかい金属",desc:"ブリキ缶の表面めっきやはんだの原料に使われるやわらかい金属。"},
+  {name:"鉛",aliases:["釣りのおもり","鉛蓄電池の極板"],formula:"Pb",difficulty:1,gamePrompt:"非常に重く放射線遮蔽材や釣りのおもりに使う金属",desc:"非常に重くてやわらかく、放射線遮蔽材やバッテリーに使われる金属。"},
+  {name:"水銀",aliases:["昔の水銀体温計","水銀灯"],formula:"Hg",difficulty:1,gamePrompt:"常温で唯一液体の金属",desc:"常温で唯一液体の金属。"},
+  {name:"タングステン",aliases:["白熱電球のフィラメント"],formula:"W",difficulty:1,gamePrompt:"金属の中で最も融点が高く電球フィラメントに使う元素",desc:"金属の中で最も融点（約3422℃）が高く、電球のフィラメントに使われる。"},
+  {name:"マグネシウム",aliases:["マグネシウムリボン","にがり成分の金属"],formula:"Mg",difficulty:1,gamePrompt:"燃やすとまぶしい白い光を出す軽い金属",desc:"燃やすとまぶしい白い光を出す軽い金属。"},
+  {name:"ナトリウム",aliases:["金属ナトリウム"],formula:"Na",difficulty:1,gamePrompt:"水と激しく反応して水素を出すアルカリ金属",desc:"水と激しく反応して水素を出すやわらかいアルカリ金属。"},
+  {name:"カリウム",aliases:["金属カリウム"],formula:"K",difficulty:1,gamePrompt:"植物の三大栄養素の1つで水と激しく反応する金属",desc:"植物の三大栄養素の一つでもあり、単体は水と激しく反応する金属。"},
+  {name:"カルシウム",aliases:["金属カルシウム"],formula:"Ca",difficulty:1,gamePrompt:"骨や歯の主成分として知られるアルカリ土類金属",desc:"骨や歯の主成分として知られるアルカリ土類金属。"},
+  {name:"鉛筆の芯（黒鉛）",aliases:["黒鉛","グラファイト","シャーペンの芯"],formula:"C",fullFormula:"C7Si3O6",difficulty:1,fullDifficulty:3,gamePrompt:"紙に文字が書ける電気を通す非金属の結晶",desc:"主成分は炭素（C）の黒鉛ですが、強度を出すため粘土（ケイ酸塩 Si・O）を混ぜて焼き固めています。"},
+  {name:"ダイヤモンド",aliases:["ダイヤ","金剛石"],formula:"C",difficulty:1,gamePrompt:"地球上で最も硬い天然の宝石",desc:"炭素原子が正四面体構造で強く結びついた地球上で最も硬い天然鉱物。"},
+  {name:"活性炭",aliases:["木炭","備長炭","脱臭剤の炭"],formula:"C",difficulty:1,gamePrompt:"冷蔵庫の脱臭剤に使われる無数の穴を持つ物質",desc:"無数の小さな穴を持つ炭素で、においや不純物を吸着する。"},
+  {name:"硫黄",aliases:["温泉の硫黄","ゆおう"],formula:"S",difficulty:1,gamePrompt:"火山の噴気孔で見られる黄色い非金属の固体",desc:"火山の噴気孔付近で見られる黄色い固体。火薬やゴムの原料になる。"},
+  {name:"半導体ウエハー（シリコン）",aliases:["半導体シリコン","シリコンウエハー","ケイ素"],formula:"Si",difficulty:1,gamePrompt:"スマホやPCのCPUチップの基板になる元素",desc:"パソコンやスマホの半導体チップに使われる半金属元素。"},
+  {name:"浮く風船のガス（ヘリウム）",aliases:["ヘリウムガス","ヘリウム"],formula:"He",difficulty:1,gamePrompt:"空気より軽く燃えないため風船に入れられる希ガス",desc:"空気より軽く燃えないため、浮く風船や飛行船に入れられる希ガス。"},
+  {name:"ネオンサインのガス",aliases:["ネオンガス","ネオン"],formula:"Ne",difficulty:1,gamePrompt:"電気を流すと赤橙色に光る看板用の希ガス",desc:"電気を流すと赤橙色に光り、ネオンサインに使われる希ガス。"},
+  {name:"蛍光灯の封入ガス",aliases:["アルゴンガス","アルゴン"],formula:"Ar",difficulty:1,gamePrompt:"空気中に約0.93%含まれる電球封入用の希ガス",desc:"空気中に約0.93%含まれる希ガスで、電球や溶接の保護ガスに使われる。"},
+
+  // --- 空気・ガラス・身近な混合物（主成分 vs 全成分対応） ---
+  {name:"空気",aliases:["大気","部屋の空気"],formula:"N2",fullFormula:"N78O21Ar1",difficulty:1,fullDifficulty:4,gamePrompt:"私たちが呼吸している地球の大気",desc:"主成分は窒素（約78%）で、酸素（約21%）・アルゴン（約0.93%）・二酸化炭素（約0.04%）などからなります。"},
+  {name:"窓ガラス（ソーダ石灰ガラス）",aliases:["ガラス","コップのガラス","窓ガラス"],formula:"SiO2",fullFormula:"Si3Na2CaO8",difficulty:2,fullDifficulty:5,gamePrompt:"透明で窓やコップに使われる非晶質素材",desc:"主成分は二酸化ケイ素（SiO₂ 約70%）で、融点を下げるため炭酸ナトリウム（Na）や石灰（Ca）を加えて作ります。"},
+  {name:"石けん（脂肪酸ナトリウム）",aliases:["固形石けん","せっけん"],formula:"C18H35NaO2",difficulty:4,gamePrompt:"油汚れを落とす昔ながらの固形洗浄剤",desc:"油脂に水酸化ナトリウムを反応させて作る代表的な界面活性剤（ステアリン酸ナトリウム）。"},
 
   // --- 二原子分子・基本気体 (★1〜★2) ---
-  {name:"水素",aliases:["水素ガス","水素燃料"],formula:"H2",difficulty:1,desc:"最も軽い気体。火を近づけるとポンッと音を立てて燃え、水ができる。"},
-  {name:"酸素",aliases:["酸素ガス","酸素ボンベ"],formula:"O2",difficulty:1,desc:"空気の約21%を占め、生物の呼吸や物の燃焼に不可欠な気体。"},
-  {name:"窒素",aliases:["窒素ガス","ポテチの袋のガス"],formula:"N2",difficulty:1,desc:"空気の約78%を占める気体。食品の酸化防止のため袋に詰められる。"},
-  {name:"塩素",aliases:["塩素ガス","プールの消毒のにおい"],formula:"Cl2",difficulty:1,desc:"黄緑色で刺激臭のある有毒な気体。殺菌・漂白作用がある。"},
-  {name:"フッ素",aliases:["フッ素ガス"],formula:"F2",difficulty:1,desc:"反応性が極めて高い淡黄色の気体。"},
-  {name:"臭素",aliases:["臭素液"],formula:"Br2",difficulty:1,desc:"常温で唯一液体の非金属元素。赤褐色の液体。"},
-  {name:"ヨウ素",aliases:["ヨウ素液の元"],formula:"I2",difficulty:1,desc:"黒紫色の固体で、加熱すると液体にならず気体（昇華）になる。"},
-  {name:"オゾン",aliases:["オゾン層"],formula:"O3",difficulty:2,desc:"酸素原子3個からなる気体。成層圏で太陽の有害な紫外線を吸収する。"},
+  {name:"水素",aliases:["水素ガス","水素燃料"],formula:"H2",difficulty:1,gamePrompt:"最も軽い気体で燃えると水になる分子",desc:"最も軽い気体。火を近づけるとポンッと音を立てて燃え、水ができる。"},
+  {name:"酸素",aliases:["酸素ガス","酸素ボンベ"],formula:"O2",difficulty:1,gamePrompt:"空気の約21%を占め呼吸や燃焼に必要な気体",desc:"空気の約21%を占め、生物の呼吸や物の燃焼に不可欠な気体。"},
+  {name:"窒素",aliases:["窒素ガス","ポテチの袋のガス"],formula:"N2",difficulty:1,gamePrompt:"空気の約78%を占め食品の酸化防止に使われる気体",desc:"空気の約78%を占める気体。食品の酸化防止のため袋に詰められる。"},
+  {name:"塩素",aliases:["塩素ガス","プールの消毒のにおい"],formula:"Cl2",difficulty:1,gamePrompt:"黄緑色で刺激臭があり殺菌・漂白に使われる気体",desc:"黄緑色で刺激臭のある有毒な気体。殺菌・漂白作用がある。"},
+  {name:"フッ素",aliases:["フッ素ガス"],formula:"F2",difficulty:1,gamePrompt:"反応性が極めて高い淡黄色のハロゲン気体",desc:"反応性が極めて高い淡黄色の気体。"},
+  {name:"臭素",aliases:["臭素液"],formula:"Br2",difficulty:1,gamePrompt:"常温で唯一液体の赤褐色ハロゲン単体",desc:"常温で唯一液体の非金属元素。赤褐色の液体。"},
+  {name:"ヨウ素",aliases:["ヨウ素液の元"],formula:"I2",difficulty:1,gamePrompt:"加熱すると昇華して紫色の気体になる黒紫色の固体",desc:"黒紫色の固体で、加熱すると液体にならず気体（昇華）になる。"},
+  {name:"オゾン",aliases:["オゾン層"],formula:"O3",difficulty:2,gamePrompt:"成層圏で太陽の有害な紫外線を吸収する気体",desc:"酸素原子3個からなる気体。成層圏で太陽の有害な紫外線を吸収する。"},
 
   // --- 水・酸化物・日常の無機物 (★1〜★3) ---
   {name:"水",aliases:["水道水","純水","精製水","H2O"],formula:"H2O",difficulty:1,desc:"水素2個と酸素1個からなる生命に不可欠な物質。"},
@@ -1302,7 +1368,7 @@ const BUILTIN_SUBSTANCES = [
   {name:"炭酸飲料の泡",aliases:["ソーダの泡"],formula:"CO2",difficulty:2,desc:"炭酸水からシュワシュワ出てくる気体の正体は二酸化炭素。"},
   {name:"一酸化炭素",aliases:["不完全燃焼ガス","CO"],formula:"CO",difficulty:1,desc:"炭素が不完全燃焼したときに発生する無色・無臭で猛毒の気体。"},
   {name:"過酸化水素（オキシドール）",aliases:["オキシドール","漂白剤の過酸化水素"],formula:"H2O2",difficulty:2,desc:"傷口の消毒液（オキシドール）や酸素系漂白剤に使われる物質。"},
-  {name:"食塩（塩化ナトリウム）",aliases:["塩","塩化ナトリウム","食卓塩","岩塩"],formula:"NaCl",difficulty:1,desc:"海水に最も多く含まれる塩分。料理の調味料として欠かせない。"},
+  {name:"食塩（塩化ナトリウム）",aliases:["塩","塩化ナトリウム","食卓塩","岩塩"],formula:"NaCl",fullFormula:"NaCl",difficulty:1,desc:"海水に最も多く含まれる塩分。料理の調味料として欠かせない。"},
   {name:"塩化カリウム",aliases:["減塩しお","カリウム塩"],formula:"KCl",difficulty:1,desc:"減塩調味料や肥料に使われる白い結晶。"},
   {name:"塩化カルシウム",aliases:["乾燥剤","融雪剤","除湿剤"],formula:"CaCl2",difficulty:2,desc:"湿気をよく吸うため、押し入れの除湿剤や冬の道路の融雪剤に使われる。"},
   {name:"塩化マグネシウム",aliases:["にがり","豆腐の凝固剤"],formula:"MgCl2",difficulty:2,desc:"豆乳を固めて豆腐を作るときに使う「にがり」の主成分。"},
@@ -1322,7 +1388,7 @@ const BUILTIN_SUBSTANCES = [
   {name:"酸化マグネシウム（胃薬）",aliases:["胃薬","制酸剤","マグネシア"],formula:"MgO",difficulty:1,desc:"胃酸を中和する胃薬（制酸剤）や便秘薬として使われる白い粉末。"},
   {name:"酸化カルシウム（生石灰）",aliases:["生石灰","駅弁の加熱剤","海苔の乾燥剤"],formula:"CaO",difficulty:1,desc:"水と反応して激しく発熱するため、加熱式お弁当や海苔の乾燥剤に使われる。"},
   {name:"酸化アルミニウム（ボーキサイト）",aliases:["アルミナ","ルビー・サファイアの主成分","ボーキサイト"],formula:"Al2O3",difficulty:3,desc:"アルミニウムの原料や、宝石のルビー・サファイアの主成分となる硬い結晶。"},
-  {name:"二酸化ケイ素（ガラス・石英）",aliases:["ガラス","石英","水晶","砂","シリカゲル"],formula:"SiO2",difficulty:2,desc:"窓ガラスや水晶、砂、乾燥剤シリカゲルの主成分。"},
+  {name:"二酸化ケイ素（水晶・シリカゲル）",aliases:["水晶","石英","砂","シリカゲル"],formula:"SiO2",difficulty:2,desc:"水晶、砂、乾燥剤シリカゲルの主成分。"},
   {name:"二酸化マンガン",aliases:["乾電池の黒色粉末","酸素発生の触媒"],formula:"MnO2",difficulty:2,desc:"乾電池の中に入っている黒い粉末で、過酸化水素水から酸素を出す触媒になる。"},
   {name:"酸化チタン",aliases:["日焼け止め成分","ホワイトチョコの着色料","光触媒"],formula:"TiO2",difficulty:2,desc:"日焼け止めクリームや白い絵の具、光触媒コーティングに使われる白い粉末。"},
   {name:"酸化亜鉛",aliases:["ベビーパウダー","日焼け止め","亜鉛華軟膏"],formula:"ZnO",difficulty:1,desc:"ベビーパウダーや塗り薬、ゴムの加工に使われる白い粉末。"},
@@ -1423,7 +1489,7 @@ const BUILTIN_SUBSTANCES = [
   {name:"タウリン",aliases:["栄養ドリンク成分","イカ・タコの成分"],formula:"C2H7NO3S",difficulty:5,desc:"栄養ドリンクや魚介類（イカ・タコ・貝類）に多く含まれる成分。"},
   {name:"アスパルテーム",aliases:["カロリーゼロ甘味料","人工甘味料"],formula:"C14H18N2O5",difficulty:4,desc:"砂糖の約200倍の甘さを持つ低カロリー人工甘味料。"},
 
-  // --- 追加の身近な物質・鉱物・薬品（合計210件以上達成） ---
+  // --- 追加の身近な物質・鉱物・薬品 ---
   {name:"赤血塩（ヘキサシアノ鉄(III)酸カリウム）",aliases:["青写真薬品"],formula:"K3Fe(CN)6",difficulty:5,desc:"鉄(II)イオンを検出すると濃青色の沈殿を作る試薬。"},
   {name:"ミョウバン（カリウムミョウバン）",aliases:["焼きミョウバン","ナスの漬物の色止め"],formula:"KAl(SO4)2",difficulty:4,desc:"ナスの漬物の色止めや水の浄化、結晶作りの実験に使われる物質。"},
   {name:"硫酸鉄(II)",aliases:["緑礬","鉄分補給剤"],formula:"FeSO4",difficulty:3,desc:"淡緑色の結晶を作る鉄の化合物。"},
@@ -1441,7 +1507,6 @@ const BUILTIN_SUBSTANCES = [
   {name:"炭酸マグネシウム",aliases:["体操の滑り止めチョーク","炭酸マグ"],formula:"MgCO3",difficulty:3,desc:"体操選手やクライマーが手の滑り止めに使う白い粉末。"},
   {name:"珪藻土（けいそうど）",aliases:["珪藻土バスマット","珪藻土コースター"],formula:"SiO2",difficulty:2,desc:"藻類の化石からできた無数の微細な穴を持つ岩石で、吸水バスマットに使われる。"},
   {name:"石英ガラス",aliases:["光ファイバーのガラス"],formula:"SiO2",difficulty:2,desc:"純度の高い二酸化ケイ素から作られる光ファイバーや理化学器具用のガラス。"},
-  {name:"ドライシャンプーの重曹",aliases:["掃除用重曹"],formula:"NaHCO3",difficulty:4,desc:"油汚れや焦げ落としにも使われる炭酸水素ナトリウム。"},
   {name:"塩化亜鉛",aliases:["はんだ付けフラックス"],formula:"ZnCl2",difficulty:2,desc:"金属表面の酸化膜を落とすフラックスや乾電池に使われる。"},
   {name:"酸化バリウム",aliases:["乾燥剤酸化バリウム"],formula:"BaO",difficulty:1,desc:"水と反応して水酸化バリウムになる白い固体。"},
   {name:"酸化鉛",aliases:["鉛ガラスの原料","一酸化鉛"],formula:"PbO",difficulty:1,desc:"クリスタルガラスや蓄電池の極板に使われる。"},
@@ -1464,16 +1529,6 @@ const BUILTIN_SUBSTANCES = [
   {name:"リコピン",aliases:["トマトの赤い色素"],formula:"C40H56",difficulty:2,desc:"トマトやスイカに含まれる赤い天然色素（カロテノイド）。"},
   {name:"ベータカロテン",aliases:["にんじんのオレンジ色素","ビタミンAの元"],formula:"C40H56",difficulty:2,desc:"にんじんやかぼちゃに多く含まれるオレンジ色の色素成分。"},
   {name:"カプサンチン",aliases:["赤パプリカの色素"],formula:"C40H56O3",difficulty:3,desc:"赤ピーマンやパプリカに含まれる鮮やかな赤色の色素。"},
-  {name:"エタノール消毒液",aliases:["手指消毒アルコール"],formula:"C2H5OH",difficulty:3,desc:"手指や器具の消毒に使われるアルコール成分。"},
-  {name:"炭酸ガス入浴剤成分（炭酸水素Na）",aliases:["バブの炭酸成分"],formula:"NaHCO3",difficulty:4,desc:"クエン酸と反応して二酸化炭素の泡を出す入浴剤の主成分。"},
-  {name:"100円玉の銅成分",aliases:["白銅貨の銅"],formula:"Cu",difficulty:1,desc:"50円玉や100円玉は銅75%・ニッケル25%の白銅で作られている。"},
-  {name:"5円玉の銅成分",aliases:["黄銅貨の銅","真鍮の銅"],formula:"Cu",difficulty:1,desc:"5円玉は銅と亜鉛の合金（黄銅・真鍮）で作られている。"},
-  {name:"500円玉の銅成分",aliases:["ニッケル黄銅貨の銅"],formula:"Cu",difficulty:1,desc:"500円玉は銅・亜鉛・ニッケルの合金で作られている。"},
-  {name:"石灰水（溶質）",aliases:["水酸化カルシウム水溶液"],formula:"Ca(OH)2",difficulty:3,desc:"二酸化炭素を吹き込むと炭酸カルシウムの白い沈殿を生じる。"},
-  {name:"塩酸（溶質）",aliases:["塩化水素ガス"],formula:"HCl",difficulty:1,desc:"亜鉛やマグネシウムと反応して水素を発生させる酸。"},
-  {name:"過酸化水素水（溶質）",aliases:["オキシドール原液"],formula:"H2O2",difficulty:2,desc:"二酸化マンガンを加えると酸素を発生させる液体。"},
-  {name:"炭酸水素ナトリウム（加熱前）",aliases:["重曹の熱分解実験"],formula:"NaHCO3",difficulty:4,desc:"加熱すると炭酸ナトリウム・水・二酸化炭素に分解する。"},
-  {name:"炭酸ナトリウム（加熱後）",aliases:["重曹加熱後の白い固体"],formula:"Na2CO3",difficulty:3,desc:"重曹より水に溶けやすく、強いアルカリ性を示す白い固体。"},
   {name:"水酸化銅(II)",aliases:["青いゲル状沈殿"],formula:"Cu(OH)2",difficulty:3,desc:"銅イオンを含む水溶液に水酸化ナトリウムを加えるとできる青白色の沈殿。"},
   {name:"水酸化鉄(III)",aliases:["赤褐色の沈殿"],formula:"Fe(OH)3",difficulty:3,desc:"鉄(III)イオンを含む水溶液にアルカリを加えるとできる赤褐色の沈殿。"},
   {name:"炭酸銀",aliases:["黄白色の沈殿"],formula:"Ag2CO3",difficulty:3,desc:"銀イオンと炭酸イオンが反応してできる沈殿。"},
@@ -1687,62 +1742,155 @@ function clearCustomSubstances() {
 }
 
 /* ============================================================================
-   5. BUILT-IN ZERO-DEPENDENCY HANDWRITING RECOGNITION ENGINE
+   5. HIGH-PRECISION MULTI-FEATURE HANDWRITING RECOGNITION ENGINE
+   (Resampling + 8-Direction Freeman Chain Code DP + Geometry + Crossings)
    ============================================================================ */
-// Recognizes uppercase/lowercase element symbols, digits, and common Japanese element kanji/kana
+// Direction codes: 0:R, 1:DR, 2:D, 3:DL, 4:L, 5:UL, 6:U, 7:UR
 const HW_TEMPLATES = [
   // Single Uppercase Letters
-  { label: "H", strokes: [2,3], aspect: [0.45, 1.3], loops: 0, desc: "水素 (H)" },
-  { label: "C", strokes: [1], aspect: [0.45, 1.25], loops: 0, openRight: true, desc: "炭素 (C)" },
-  { label: "N", strokes: [1,2,3], aspect: [0.5, 1.35], loops: 0, desc: "窒素 (N)" },
-  { label: "O", strokes: [1], aspect: [0.55, 1.35], loops: 1, desc: "酸素 (O)" },
-  { label: "S", strokes: [1], aspect: [0.35, 1.05], loops: 0, desc: "硫黄 (S)" },
-  { label: "P", strokes: [1,2], aspect: [0.4, 1.0], loops: 1, desc: "リン (P)" },
-  { label: "K", strokes: [2,3], aspect: [0.45, 1.15], loops: 0, desc: "カリウム (K)" },
-  { label: "F", strokes: [2,3], aspect: [0.4, 0.95], loops: 0, desc: "フッ素 (F)" },
-  { label: "I", strokes: [1,3], aspect: [0.05, 0.55], loops: 0, desc: "ヨウ素 (I)" },
-  { label: "B", strokes: [1,2,3], aspect: [0.45, 1.0], loops: 2, desc: "ホウ素 (B)" },
-  { label: "V", strokes: [1,2], aspect: [0.5, 1.2], loops: 0, desc: "バナジウム (V)" },
-  { label: "W", strokes: [1,2,4], aspect: [0.85, 1.8], loops: 0, desc: "タングステン (W)" },
-  { label: "U", strokes: [1], aspect: [0.55, 1.25], loops: 0, desc: "ウラン (U)" },
+  { label: "H", strokes: [2,3], aspect: [0.45, 1.3], loops: 0, cross: 1, chains: ["2|2|0"], desc: "水素 (H)" },
+  { label: "C", strokes: [1], aspect: [0.45, 1.25], loops: 0, cross: 0, chains: ["43210"], desc: "炭素 (C)" },
+  { label: "N", strokes: [1,2,3], aspect: [0.5, 1.35], loops: 0, cross: 0, chains: ["616", "2|1|2"], desc: "窒素 (N)" },
+  { label: "O", strokes: [1], aspect: [0.55, 1.35], loops: 1, cross: 0, chains: ["32107654"], desc: "酸素 (O)" },
+  { label: "S", strokes: [1], aspect: [0.35, 1.05], loops: 0, cross: 0, chains: ["432101234"], desc: "硫黄 (S)" },
+  { label: "P", strokes: [1,2], aspect: [0.4, 1.0], loops: 1, cross: 0, chains: ["2|01234"], desc: "リン (P)" },
+  { label: "K", strokes: [2,3], aspect: [0.45, 1.15], loops: 0, cross: 0, chains: ["2|31"], desc: "カリウム (K)" },
+  { label: "F", strokes: [2,3], aspect: [0.4, 0.95], loops: 0, cross: 0, chains: ["2|0|0"], desc: "フッ素 (F)" },
+  { label: "I", strokes: [1,3], aspect: [0.05, 0.55], loops: 0, cross: 0, chains: ["2"], desc: "ヨウ素 (I)" },
+  { label: "B", strokes: [1,2,3], aspect: [0.45, 1.0], loops: 2, cross: 0, chains: ["2|0123401234"], desc: "ホウ素 (B)" },
+  { label: "V", strokes: [1,2], aspect: [0.5, 1.2], loops: 0, cross: 0, chains: ["17"], desc: "バナジウム (V)" },
+  { label: "W", strokes: [1,2,4], aspect: [0.85, 1.8], loops: 0, cross: 0, chains: ["1717"], desc: "タングステン (W)" },
+  { label: "U", strokes: [1], aspect: [0.55, 1.25], loops: 0, cross: 0, chains: ["21076"], desc: "ウラン (U)" },
   // Common 2-letter Elements (Strict Case!)
-  { label: "Na", strokes: [2,3,4], aspect: [0.9, 2.2], loops: 1, desc: "ナトリウム (Na)" },
-  { label: "Cl", strokes: [2], aspect: [0.65, 1.6], loops: 0, desc: "塩素 (Cl)" },
-  { label: "Ca", strokes: [2,3], aspect: [0.9, 2.1], loops: 1, desc: "カルシウム (Ca)" },
-  { label: "Cu", strokes: [2,3], aspect: [0.9, 2.1], loops: 0, desc: "銅 (Cu)" },
-  { label: "Fe", strokes: [3,4,5], aspect: [0.85, 2.1], loops: 1, desc: "鉄 (Fe)" },
-  { label: "Mg", strokes: [2,3,4,5], aspect: [1.0, 2.4], loops: 1, desc: "マグネシウム (Mg)" },
-  { label: "Al", strokes: [3,4], aspect: [0.8, 1.9], loops: 0, desc: "アルミニウム (Al)" },
-  { label: "Ag", strokes: [3,4], aspect: [0.85, 2.1], loops: 1, desc: "銀 (Ag)" },
-  { label: "Au", strokes: [3,4], aspect: [0.9, 2.2], loops: 0, desc: "金 (Au)" },
-  { label: "Zn", strokes: [2,3], aspect: [0.9, 2.2], loops: 0, desc: "亜鉛 (Zn)" },
-  { label: "He", strokes: [3,4], aspect: [0.85, 2.1], loops: 1, desc: "ヘリウム (He)" },
-  { label: "Ne", strokes: [2,3,4], aspect: [0.9, 2.2], loops: 1, desc: "ネオン (Ne)" },
-  { label: "Si", strokes: [3], aspect: [0.65, 1.6], loops: 0, desc: "ケイ素 (Si)" },
-  { label: "Ba", strokes: [2,3,4], aspect: [0.9, 2.1], loops: 2, desc: "バリウム (Ba)" },
-  { label: "Mn", strokes: [2,3,4,5], aspect: [1.1, 2.5], loops: 0, desc: "マンガン (Mn)" },
-  { label: "Co", strokes: [2], aspect: [0.9, 2.1], loops: 1, desc: "コバルト (Co)" },
-  { label: "CO", strokes: [2], aspect: [1.0, 2.3], loops: 1, desc: "一酸化炭素 (CO)" },
+  { label: "Na", strokes: [2,3,4], aspect: [0.9, 2.2], loops: 1, cross: 0, chains: ["616|43210762", "2|1|2|43210762"], desc: "ナトリウム (Na)" },
+  { label: "Cl", strokes: [2], aspect: [0.65, 1.6], loops: 0, cross: 0, chains: ["43210|2"], desc: "塩素 (Cl)" },
+  { label: "Ca", strokes: [2,3], aspect: [0.9, 2.1], loops: 1, cross: 0, chains: ["43210|43210762"], desc: "カルシウム (Ca)" },
+  { label: "Cu", strokes: [2,3], aspect: [0.9, 2.1], loops: 0, cross: 0, chains: ["43210|210762"], desc: "銅 (Cu)" },
+  { label: "Fe", strokes: [3,4,5], aspect: [0.85, 2.1], loops: 1, cross: 0, chains: ["2|0|0|076543210"], desc: "鉄 (Fe)" },
+  { label: "Mg", strokes: [2,3,4,5], aspect: [1.0, 2.4], loops: 1, cross: 0, chains: ["6172|4321076234"], desc: "マグネシウム (Mg)" },
+  { label: "Al", strokes: [3,4], aspect: [0.8, 1.9], loops: 0, cross: 1, chains: ["3|1|0|2"], desc: "アルミニウム (Al)" },
+  { label: "Ag", strokes: [3,4], aspect: [0.85, 2.1], loops: 1, cross: 1, chains: ["3|1|0|4321076234"], desc: "銀 (Ag)" },
+  { label: "Au", strokes: [3,4], aspect: [0.9, 2.2], loops: 0, cross: 1, chains: ["3|1|0|210762"], desc: "金 (Au)" },
+  { label: "Zn", strokes: [2,3], aspect: [0.9, 2.2], loops: 0, cross: 0, chains: ["030|2712"], desc: "亜鉛 (Zn)" },
+  { label: "Sn", strokes: [2], aspect: [0.85, 2.1], loops: 0, cross: 0, chains: ["432101234|2712"], desc: "スズ (Sn)" },
+  { label: "He", strokes: [3,4], aspect: [0.85, 2.1], loops: 1, cross: 1, chains: ["2|2|0|076543210"], desc: "ヘリウム (He)" },
+  { label: "Ne", strokes: [2,3,4], aspect: [0.9, 2.2], loops: 1, cross: 0, chains: ["616|076543210"], desc: "ネオン (Ne)" },
+  { label: "Si", strokes: [3], aspect: [0.65, 1.6], loops: 0, cross: 0, chains: ["432101234|2|2"], desc: "ケイ素 (Si)" },
+  { label: "Ba", strokes: [2,3,4], aspect: [0.9, 2.1], loops: 2, cross: 0, chains: ["2|0123401234|43210762"], desc: "バリウム (Ba)" },
+  { label: "Mn", strokes: [2,3,4,5], aspect: [1.1, 2.5], loops: 0, cross: 0, chains: ["6172|2712"], desc: "マンガン (Mn)" },
+  { label: "Cr", strokes: [2], aspect: [0.8, 1.9], loops: 0, cross: 0, chains: ["43210|270"], desc: "クロム (Cr)" },
+  { label: "Ni", strokes: [2,3,4], aspect: [0.85, 2.0], loops: 0, cross: 0, chains: ["616|2|2"], desc: "ニッケル (Ni)" },
+  { label: "Co", strokes: [2], aspect: [0.9, 2.1], loops: 1, cross: 0, chains: ["43210|32107654"], desc: "コバルト (Co)" },
+  { label: "CO", strokes: [2], aspect: [1.0, 2.3], loops: 1, cross: 0, chains: ["43210|32107654"], desc: "一酸化炭素 (CO)" },
   // Digits
-  { label: "2", strokes: [1], aspect: [0.4, 0.95], loops: 0, desc: "数字 2" },
-  { label: "3", strokes: [1], aspect: [0.4, 0.9], loops: 0, desc: "数字 3" },
-  { label: "4", strokes: [1,2], aspect: [0.45, 1.0], loops: 0, desc: "数字 4" },
-  { label: "5", strokes: [1,2], aspect: [0.4, 0.95], loops: 0, desc: "数字 5" },
-  { label: "6", strokes: [1], aspect: [0.45, 0.95], loops: 1, desc: "数字 6" },
-  // Common Japanese Element Names
-  { label: "水素", strokes: [6,7,8,9,10], aspect: [1.3, 2.8], loops: 0, desc: "水素 (H)" },
-  { label: "酸素", strokes: [12,13,14,15,16,17,18,19,20,21,22,23,24], aspect: [1.3, 2.8], loops: 1, desc: "酸素 (O)" },
-  { label: "炭素", strokes: [11,12,13,14,15,16,17,18,19], aspect: [1.3, 2.8], loops: 0, desc: "炭素 (C)" },
-  { label: "窒素", strokes: [13,14,15,16,17,18,19,20,21], aspect: [1.3, 2.8], loops: 0, desc: "窒素 (N)" },
-  { label: "塩素", strokes: [15,16,17,18,19,20,21,22,23], aspect: [1.3, 2.8], loops: 1, desc: "塩素 (Cl)" },
-  { label: "鉄", strokes: [11,12,13,14], aspect: [0.7, 1.3], loops: 0, desc: "鉄 (Fe)" },
-  { label: "銅", strokes: [12,13,14,15], aspect: [0.7, 1.3], loops: 1, desc: "銅 (Cu)" },
-  { label: "銀", strokes: [12,13,14,15], aspect: [0.7, 1.3], loops: 0, desc: "銀 (Ag)" },
-  { label: "金", strokes: [7,8,9], aspect: [0.7, 1.3], loops: 0, desc: "金 (Au)" },
-  { label: "水", strokes: [3,4], aspect: [0.65, 1.3], loops: 0, desc: "水 (H₂O)" },
-  { label: "食塩", strokes: [18,19,20,21,22], aspect: [1.3, 2.8], loops: 1, desc: "食塩 (NaCl)" },
-  { label: "重曹", strokes: [18,19,20,21,22], aspect: [1.3, 2.8], loops: 1, desc: "重曹 (NaHCO₃)" }
+  { label: "2", strokes: [1], aspect: [0.4, 0.95], loops: 0, cross: 0, chains: ["701230"], desc: "数字 2" },
+  { label: "3", strokes: [1], aspect: [0.4, 0.9], loops: 0, cross: 0, chains: ["0123401234"], desc: "数字 3" },
+  { label: "4", strokes: [1,2], aspect: [0.45, 1.0], loops: 0, cross: 1, chains: ["30|2"], desc: "数字 4" },
+  { label: "5", strokes: [1,2], aspect: [0.4, 0.95], loops: 0, cross: 0, chains: ["201234|0"], desc: "数字 5" },
+  { label: "6", strokes: [1], aspect: [0.45, 0.95], loops: 1, cross: 0, chains: ["32107654"], desc: "数字 6" },
+  // Common Japanese Element & Substance Names
+  { label: "水素", strokes: [6,7,8,9,10], aspect: [1.3, 2.8], loops: 0, cross: 2, chains: [], desc: "水素 (H)" },
+  { label: "酸素", strokes: [12,13,14,15,16,17,18,19,20,21,22,23,24], aspect: [1.3, 2.8], loops: 1, cross: 2, chains: [], desc: "酸素 (O)" },
+  { label: "炭素", strokes: [11,12,13,14,15,16,17,18,19], aspect: [1.3, 2.8], loops: 0, cross: 2, chains: [], desc: "炭素 (C)" },
+  { label: "窒素", strokes: [13,14,15,16,17,18,19,20,21], aspect: [1.3, 2.8], loops: 0, cross: 2, chains: [], desc: "窒素 (N)" },
+  { label: "塩素", strokes: [15,16,17,18,19,20,21,22,23], aspect: [1.3, 2.8], loops: 1, cross: 2, chains: [], desc: "塩素 (Cl)" },
+  { label: "鉄", strokes: [11,12,13,14], aspect: [0.7, 1.3], loops: 0, cross: 2, chains: [], desc: "鉄 (Fe)" },
+  { label: "銅", strokes: [12,13,14,15], aspect: [0.7, 1.3], loops: 1, cross: 1, chains: [], desc: "銅 (Cu)" },
+  { label: "銀", strokes: [12,13,14,15], aspect: [0.7, 1.3], loops: 0, cross: 1, chains: [], desc: "銀 (Ag)" },
+  { label: "金", strokes: [7,8,9], aspect: [0.7, 1.3], loops: 0, cross: 1, chains: [], desc: "金 (Au)" },
+  { label: "水", strokes: [3,4], aspect: [0.65, 1.3], loops: 0, cross: 0, chains: [], desc: "水 (H₂O)" },
+  { label: "食塩", strokes: [18,19,20,21,22], aspect: [1.3, 2.8], loops: 1, cross: 2, chains: [], desc: "食塩 (NaCl)" },
+  { label: "重曹", strokes: [18,19,20,21,22], aspect: [1.3, 2.8], loops: 1, cross: 3, chains: [], desc: "重曹 (NaHCO₃)" }
 ];
+
+function resampleStrokePoints(pts, step = 12) {
+  if (pts.length < 2) return pts;
+  const resampled = [pts[0]];
+  let accum = 0;
+  for (let i = 1; i < pts.length; i++) {
+    let p1 = pts[i - 1];
+    let p2 = pts[i];
+    let d = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    if (d === 0) continue;
+    while (accum + d >= step) {
+      const t = (step - accum) / d;
+      const nx = p1.x + t * (p2.x - p1.x);
+      const ny = p1.y + t * (p2.y - p1.y);
+      resampled.push({ x: nx, y: ny });
+      p1 = { x: nx, y: ny };
+      d = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      accum = 0;
+    }
+    accum += d;
+  }
+  return resampled;
+}
+
+function strokeToChainCode(pts) {
+  const res = resampleStrokePoints(pts, 10);
+  let code = "";
+  for (let i = 1; i < res.length; i++) {
+    const dx = res[i].x - res[i - 1].x;
+    const dy = res[i].y - res[i - 1].y;
+    if (Math.hypot(dx, dy) < 3) continue;
+    let angle = Math.atan2(dy, dx) * (180 / Math.PI);
+    if (angle < 0) angle += 360;
+    const dir = Math.round(angle / 45) % 8;
+    const dirStr = String(dir);
+    if (code[code.length - 1] !== dirStr) {
+      code += dirStr;
+    }
+  }
+  return code;
+}
+
+function chainSimilarity(a, b) {
+  if (!a || !b) return 0;
+  const m = a.length, n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const d1 = parseInt(a[i - 1], 10);
+      const d2 = parseInt(b[j - 1], 10);
+      const diff = Math.min(Math.abs(d1 - d2), 8 - Math.abs(d1 - d2));
+      const cost = diff === 0 ? 0 : diff === 1 ? 0.35 : 1;
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + cost
+      );
+    }
+  }
+  const maxLen = Math.max(m, n);
+  return Math.max(0, 1 - dp[m][n] / maxLen);
+}
+
+function segmentsIntersect(a1, a2, b1, b2) {
+  const ccw = (p1, p2, p3) => (p3.y - p1.y) * (p2.x - p1.x) > (p2.y - p1.y) * (p3.x - p1.x);
+  return (ccw(a1, b1, b2) !== ccw(a2, b1, b2)) && (ccw(a1, a2, b1) !== ccw(a1, a2, b2));
+}
+
+function countStrokeCrossings(strokes) {
+  let crossings = 0;
+  const sampled = strokes.map(st => resampleStrokePoints(st, 14));
+  for (let i = 0; i < sampled.length; i++) {
+    for (let j = i + 1; j < sampled.length; j++) {
+      const s1 = sampled[i], s2 = sampled[j];
+      let found = false;
+      for (let a = 1; a < s1.length && !found; a++) {
+        for (let b = 1; b < s2.length && !found; b++) {
+          if (segmentsIntersect(s1[a - 1], s1[a], s2[b - 1], s2[b])) {
+            crossings++;
+            found = true;
+          }
+        }
+      }
+    }
+  }
+  return crossings;
+}
 
 function analyzeStrokes(strokes) {
   if (!strokes || strokes.length === 0) return [];
@@ -1750,9 +1898,11 @@ function analyzeStrokes(strokes) {
   let closedLoops = 0;
   let horizStrokes = 0;
   let vertStrokes = 0;
+  const chainParts = [];
 
   strokes.forEach(st => {
     if (st.length < 2) return;
+    chainParts.push(strokeToChainCode(st));
     let sMinX = Infinity, sMinY = Infinity, sMaxX = -Infinity, sMaxY = -Infinity;
     st.forEach(p => {
       if (p.x < minX) minX = p.x;
@@ -1778,40 +1928,54 @@ function analyzeStrokes(strokes) {
     if (sh > sw * 2.2) vertStrokes++;
   });
 
+  const fullChain = chainParts.join("|");
+  const crossings = countStrokeCrossings(strokes);
   const width = Math.max(10, maxX - minX);
   const height = Math.max(10, maxY - minY);
   const aspect = width / height;
   const strokeCount = strokes.length;
 
-  // Score every template
+  // Score every template using multi-feature matching
   const scored = HW_TEMPLATES.map(tpl => {
     let score = 0;
-    // Stroke count closeness
+    // 1. Stroke count closeness
     const minDiff = Math.min(...tpl.strokes.map(s => Math.abs(s - strokeCount)));
-    if (minDiff === 0) score += 45;
-    else if (minDiff === 1) score += 26;
-    else if (minDiff === 2) score += 10;
-    else score -= minDiff * 6;
+    if (minDiff === 0) score += 38;
+    else if (minDiff === 1) score += 20;
+    else if (minDiff === 2) score += 6;
+    else score -= minDiff * 7;
 
-    // Aspect ratio match
+    // 2. Aspect ratio match
     if (aspect >= tpl.aspect[0] && aspect <= tpl.aspect[1]) {
-      score += 30;
+      score += 24;
     } else {
       const distA = aspect < tpl.aspect[0] ? tpl.aspect[0] - aspect : aspect - tpl.aspect[1];
-      score -= distA * 25;
+      score -= distA * 22;
     }
 
-    // Loop match
-    if (tpl.loops === closedLoops) score += 20;
+    // 3. Closed loop match
+    if (tpl.loops === closedLoops) score += 18;
     else score -= Math.abs(tpl.loops - closedLoops) * 14;
 
-    // Specific geometric heuristics
-    if (tpl.label === "H" && vertStrokes >= 2 && horizStrokes >= 1) score += 22;
-    if (tpl.label === "I" && vertStrokes >= 1 && aspect < 0.4) score += 25;
-    if (tpl.label === "O" && closedLoops >= 1 && strokeCount === 1) score += 25;
+    // 4. Stroke intersection match
+    if (typeof tpl.cross === "number") {
+      if (tpl.cross === crossings) score += 14;
+      else score -= Math.abs(tpl.cross - crossings) * 10;
+    }
+
+    // 5. Freeman 8-direction Chain Code DP similarity
+    if (tpl.chains && tpl.chains.length > 0 && fullChain) {
+      const bestSim = Math.max(...tpl.chains.map(c => chainSimilarity(fullChain, c)));
+      score += bestSim * 42;
+    }
+
+    // 6. Specific geometric disambiguation heuristics
+    if (tpl.label === "H" && vertStrokes >= 2 && horizStrokes >= 1 && crossings >= 1) score += 22;
+    if (tpl.label === "I" && vertStrokes >= 1 && aspect < 0.4) score += 24;
+    if (tpl.label === "O" && closedLoops >= 1 && strokeCount === 1) score += 24;
     if (tpl.label === "C" && closedLoops === 0 && strokeCount === 1) score += 20;
     if (tpl.label === "Cl" && strokeCount === 2 && vertStrokes >= 1) score += 18;
-    if (tpl.label === "Na" && strokeCount >= 3 && aspect > 1.0) score += 15;
+    if (tpl.label === "Na" && strokeCount >= 3 && aspect > 1.0) score += 16;
     if (tpl.label === "CO" && strokeCount === 2 && closedLoops >= 1) score += 18;
 
     return { label: tpl.label, desc: tpl.desc, score };
@@ -2090,11 +2254,21 @@ function renderPeriodicTable(containerId, mode) {
     `;
 
     if (mode === "viewer") {
+      cell.innerHTML = `
+        <span class="pt-num">${el.z}</span>
+        <span class="pt-sym">${el.s}</span>
+        <span class="pt-name">${el.n}</span>
+      `;
       cell.addEventListener("click", () => {
         const banner = document.getElementById("pt-detail-banner");
         banner.innerHTML = `原子番号 <strong>${el.z}</strong> ： <strong style="font-size:1.15rem; color:#1d4ed8;">${el.s}</strong>（${el.n}）`;
       });
     } else if (mode === "game") {
+      // Hide Japanese element name during gameplay to prevent spoilers!
+      cell.innerHTML = `
+        <span class="pt-num">${el.z}</span>
+        <span class="pt-sym" style="font-size:1.05rem;">${el.s}</span>
+      `;
       cell.setAttribute("draggable", "true");
       cell.addEventListener("dragstart", (e) => {
         e.dataTransfer.setData("text/plain", el.s);
@@ -2104,7 +2278,6 @@ function renderPeriodicTable(containerId, mode) {
       cell.addEventListener("click", () => {
         gameState.selectedPtElement = el.s;
         updatePtSelectedBadge();
-        // Auto-place into next available matching slot or prompt tap
         handlePtElementChosen(el.s);
       });
     }
@@ -2166,7 +2339,9 @@ function runNameSearch() {
 }
 
 function renderSubstanceCardHTML(item) {
-  const compMap = getFormulaCompositionMap(item.formula);
+  const effFormula = getEffectiveFormula(item);
+  const effDiff = getEffectiveDifficulty(item);
+  const compMap = getFormulaCompositionMap(effFormula);
   const compStr = Object.entries(compMap)
     .map(([sym, cnt]) => {
       const el = SYMBOL_TO_ELEM[sym];
@@ -2174,12 +2349,15 @@ function renderSubstanceCardHTML(item) {
     })
     .join(" / ");
 
+  const hasSubToggleNote = item.fullFormula && item.fullFormula !== item.formula;
+
   return `
     <div class="result-item">
       <div class="result-item-main">
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
           <span class="result-name">${escapeHtml(item.name)}</span>
-          <span class="badge badge-amber">${starsHTML(item.difficulty)}</span>
+          <span class="badge badge-amber">${starsHTML(effDiff)}</span>
+          ${hasSubToggleNote ? `<span class="badge ${includeSubComponents ? 'badge-teal' : ''}">${includeSubComponents ? '全成分表示中' : '主成分のみ'}</span>` : ''}
           ${item.isCustom ? '<span class="badge badge-teal">カスタム登録</span>' : ''}
         </div>
         ${item.aliases && item.aliases.length ? `<div style="font-size:0.8rem; color:#64748b; margin-top:2px;">別名・関連語：${escapeHtml(item.aliases.join("、"))}</div>` : ""}
@@ -2187,8 +2365,8 @@ function renderSubstanceCardHTML(item) {
         <div style="font-size:0.82rem; color:#1e40af; font-weight:700; margin-top:5px;">構成元素：${compStr}</div>
       </div>
       <div style="text-align:right; background:#fff; border:1px solid var(--border); padding:10px 16px; border-radius:10px; min-width:115px;">
-        <div style="font-size:0.72rem; color:var(--text-muted); font-weight:700;">化学式</div>
-        <div class="formula-display">${formatFormulaHTML(item.formula)}</div>
+        <div style="font-size:0.72rem; color:var(--text-muted); font-weight:700;">${includeSubComponents && item.fullFormula ? '構成化学式' : '化学式'}</div>
+        <div class="formula-display">${formatFormulaHTML(effFormula)}</div>
       </div>
     </div>
   `;
@@ -2230,7 +2408,7 @@ function runFormulaSearch() {
   const all = getAllSubstances();
 
   // Case-sensitive exact formula match first, then composition match (still strictly case-sensitive on element symbols!)
-  const exactMatches = all.filter(item => item.formula === queryFormula);
+  const exactMatches = all.filter(item => getEffectiveFormula(item) === queryFormula);
   let results = [...exactMatches];
 
   if (results.length < 5) {
@@ -2239,7 +2417,7 @@ function runFormulaSearch() {
     if (queryKeys.length > 0 && queryKeys.every(k => SYMBOL_TO_ELEM[k])) {
       const compMatches = all.filter(item => {
         if (results.includes(item)) return false;
-        const itemComp = getFormulaCompositionMap(item.formula);
+        const itemComp = getFormulaCompositionMap(getEffectiveFormula(item));
         const itemKeys = Object.keys(itemComp);
         if (itemKeys.length !== queryKeys.length) return false;
         return queryKeys.every(k => itemComp[k] === queryComp[k]);
@@ -2310,6 +2488,14 @@ function initGameOptionPills() {
   bindGroup("opt-time", "timeLimit");
   bindGroup("opt-input", "inputMode");
   bindGroup("opt-order", "orderRule");
+  const compGroup = document.getElementById("opt-comp-mode");
+  if (compGroup) {
+    compGroup.querySelectorAll(".choice-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        toggleIncludeSubComponents(btn.dataset.val === "all");
+      });
+    });
+  }
 }
 
 function startGame(mode) {
@@ -2318,12 +2504,12 @@ function startGame(mode) {
   const timeLim = parseInt(gameState.timeLimit, 10) || 0;
   gameState.timeLimit = timeLim;
 
-  // Build question pool
+  // Build question pool using effective difficulty (main vs all components)
   const all = getAllSubstances();
   let pool = all;
   if (gameState.difficulty !== "random") {
     const d = parseInt(gameState.difficulty, 10);
-    pool = all.filter(s => s.difficulty === d);
+    pool = all.filter(s => getEffectiveDifficulty(s) === d);
   }
   if (pool.length === 0) pool = all;
 
@@ -2366,9 +2552,11 @@ function loadQuestion(idx) {
   gameState.currentIndex = idx;
   gameState.currentUserEntries = [];
   const q = gameState.questions[idx];
+  const effFormula = getEffectiveFormula(q);
+  const effDiff = getEffectiveDifficulty(q);
 
   // Parse formula into [Large Slot + Small Subscript Slot] units
-  const tokens = parseFormulaTokens(q.formula);
+  const tokens = parseFormulaTokens(effFormula);
   gameState.slots = tokens.map(t => ({
     symbol: t.symbol,
     targetCount: t.count,
@@ -2390,9 +2578,12 @@ function loadQuestion(idx) {
   updateLivesLabel();
   updateHintButton();
 
-  document.getElementById("gp-diff-stars").textContent = starsHTML(q.difficulty);
-  document.getElementById("gp-order-badge").textContent = gameState.orderRule === "any" ? "順不同OK" : "左から順番に入力";
-  document.getElementById("gp-target-name").textContent = q.name;
+  document.getElementById("gp-diff-stars").textContent = starsHTML(effDiff);
+  document.getElementById("gp-order-badge").textContent =
+    (gameState.orderRule === "any" ? "順不同OK" : "左から順番に入力") +
+    (includeSubComponents ? " / 全成分" : " / 主成分");
+  // Use gamePrompt when available so single-element names like "チタン" don't give away the symbol directly
+  document.getElementById("gp-target-name").textContent = q.gamePrompt || q.name;
   document.getElementById("gp-target-hint-text").textContent = `解説メモ：${q.desc}`;
   document.getElementById("gp-feedback").textContent = "";
   document.getElementById("gp-kb-elem").value = "";
@@ -2616,8 +2807,7 @@ function updatePtSelectedBadge() {
   if (!gameState.selectedPtElement) {
     badge.textContent = "なし";
   } else {
-    const el = SYMBOL_TO_ELEM[gameState.selectedPtElement];
-    badge.textContent = `${el.s}（${el.n}）`;
+    badge.textContent = `${gameState.selectedPtElement}`;
   }
 }
 
@@ -2700,14 +2890,15 @@ function applyElementAttempt(symbol, addCount, preferredSlotIndex) {
     clearInterval(gameState.timerInterval);
     gameState.correctCount++;
     const q = gameState.questions[gameState.currentIndex];
+    const effFormula = getEffectiveFormula(q);
     gameState.history.push({
-      name: q.name,
-      formula: q.formula,
+      name: q.gamePrompt || q.name,
+      formula: effFormula,
       userEntries: [...gameState.currentUserEntries],
       isCorrect: true
     });
     fb.style.color = "var(--success)";
-    fb.textContent = `🎉 完成！「${q.name}（${q.formula}）」正解です！`;
+    fb.textContent = `🎉 完成！「${q.name}（${effFormula}）」正解です！`;
     setTimeout(() => {
       loadQuestion(gameState.currentIndex + 1);
     }, 950);
@@ -2726,13 +2917,14 @@ function recordWrongAttempt(entryLabel, message) {
     if (gameState.attemptsLeft <= 0) {
       clearInterval(gameState.timerInterval);
       const q = gameState.questions[gameState.currentIndex];
+      const effFormula = getEffectiveFormula(q);
       gameState.history.push({
-        name: q.name,
-        formula: q.formula,
+        name: q.gamePrompt || q.name,
+        formula: effFormula,
         userEntries: [...gameState.currentUserEntries],
         isCorrect: false
       });
-      fb.textContent = `💥 チャンス終了！正解は「${q.formula}」でした。次の問題へ進みます...`;
+      fb.textContent = `💥 チャンス終了！正解は「${effFormula}」でした。次の問題へ進みます...`;
       setTimeout(() => {
         loadQuestion(gameState.currentIndex + 1);
       }, 1250);
@@ -2743,12 +2935,13 @@ function recordWrongAttempt(entryLabel, message) {
 function handleQuestionTimeout() {
   gameState.wrongCount++;
   const q = gameState.questions[gameState.currentIndex];
+  const effFormula = getEffectiveFormula(q);
   const fb = document.getElementById("gp-feedback");
   fb.style.color = "var(--danger)";
-  fb.textContent = `⏰ 時間切れ！正解は「${q.formula}」でした。次の問題へ進みます...`;
+  fb.textContent = `⏰ 時間切れ！正解は「${effFormula}」でした。次の問題へ進みます...`;
   gameState.history.push({
-    name: q.name,
-    formula: q.formula,
+    name: q.gamePrompt || q.name,
+    formula: effFormula,
     userEntries: [...gameState.currentUserEntries, "(時間切れ)"],
     isCorrect: false
   });
@@ -2769,10 +2962,9 @@ function useGameHint() {
   updateHintButton();
   renderFormulaSlots();
 
-  const el = SYMBOL_TO_ELEM[targetSlot.symbol];
   const fb = document.getElementById("gp-feedback");
   fb.style.color = "#b45309";
-  fb.textContent = `💡 ヒント：この物質には「${el ? el.n : targetSlot.symbol}（${targetSlot.symbol}）」が ${targetSlot.targetCount}個 使われています！`;
+  fb.textContent = `💡 ヒント：この物質には元素記号「${targetSlot.symbol}」が ${targetSlot.targetCount}個 使われています！`;
 }
 
 function endGameEarly() {
@@ -2781,8 +2973,8 @@ function endGameEarly() {
   if (gameState.currentIndex < gameState.questions.length && gameState.history.length <= gameState.currentIndex) {
     const q = gameState.questions[gameState.currentIndex];
     gameState.history.push({
-      name: q.name,
-      formula: q.formula,
+      name: q.gamePrompt || q.name,
+      formula: getEffectiveFormula(q),
       userEntries: [...gameState.currentUserEntries, "(途中終了)"],
       isCorrect: false
     });
