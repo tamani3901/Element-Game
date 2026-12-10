@@ -978,11 +978,19 @@
   /* ===== 画面モード（スマホ用レイアウト） ===== */
   .pt-zoom { display: none; }
   html.ui-phone { --pt-cell: 40px; -webkit-text-size-adjust: 100%; }
+  html.ui-phone, html.ui-phone body { overflow-x: hidden; max-width: 100%; }
+  html.ui-phone header, html.ui-phone .header-inner, html.ui-phone .header-controls-wrap, html.ui-phone .nav-tabs { min-width: 0; max-width: 100%; }
+  html.ui-phone .header-controls-wrap { width: 100%; }
   html.ui-phone header { padding: 4px 8px; }
+  .phone-notice, .phone-notice-mini { display: none; }
+  html.ui-phone .phone-notice { display: block; margin: 0 0 10px; padding: 8px 12px; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; font-size: 0.82rem; line-height: 1.6; color: #78350f; }
+  html.ui-phone .phone-notice summary { font-weight: 800; cursor: pointer; }
+  html.ui-phone .phone-notice ul { margin: 6px 0 2px; padding-left: 18px; }
+  html.ui-phone .phone-notice-mini { display: block; margin: 6px 0; padding: 6px 10px; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; font-size: 0.78rem; color: #78350f; }
   html.ui-phone .header-inner { flex-direction: column; align-items: stretch; gap: 4px; }
   html.ui-phone .header-controls-wrap { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px; }
   html.ui-phone .header-controls-wrap > .nav-btn { padding: 4px 8px; font-size: 0.72rem; }
-  html.ui-phone .nav-tabs { flex: 1 1 100%; }
+  html.ui-phone .nav-tabs { flex: 1 1 100%; width: 100%; }
   html.ui-phone .nav-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
   html.ui-phone .nav-btn { flex: 0 0 auto; padding: 8px 12px; font-size: 0.82rem; }
   html.ui-phone main { padding: 8px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
@@ -1701,7 +1709,7 @@
       </div>
       <div class="card" style="margin:0; background:#f8fafc;">
         <h4 style="margin:0 0 4px 0; color:#475569;">📱 画面モード（スマホ／iPad・PC）</h4>
-        <p style="margin:0;">ヘッダーの「画面」ボタンで <b>自動 → スマホ → iPad/PC</b> を切り替えられます（選んだ設定は保存されます）。スマホ用は、ボタンを大きく・メニューを横スクロールにし、周期表は<b>指でスクロールして「＋／－」でサイズ変更</b>できます。元素は、タップで選んでからマスをタップして入れてください（キーボード入力も使えます）。</p>
+        <p style="margin:0;">ヘッダーの「画面」ボタンで <b>自動 → スマホ → iPad/PC</b> を切り替えられます（選んだ設定は保存されます）。スマホ用は、ボタンを大きく・メニューを横スクロールにし、周期表は<b>指でスクロールして「＋／－」でサイズ変更</b>できます。元素は、タップで選んでからマスをタップして入れてください（キーボード入力も使えます）。スマホでは<b>ドラッグ＆ドロップ・手書き入力・周期表の全体表示・ピンチ拡大</b>はおすすめしません（スマホ用表示の上部に注意書きが出ます）。</p>
       </div>
     </div>
   </div>
@@ -4534,6 +4542,7 @@ function uiApply() {
   const lbl = document.getElementById("ui-mode-label");
   if (lbl) lbl.textContent = m === "auto" ? (phone ? "自動（スマホ）" : "自動（iPad/PC）") : m === "phone" ? "スマホ" : "iPad/PC";
   uiZoomInit();
+  uiNoticeInit();
 }
 function uiCycle() {
   const next = { auto: "phone", phone: "wide", wide: "auto" }[uiGet()] || "auto";
@@ -4555,6 +4564,24 @@ function uiZoomInit() {
     z.innerHTML = '<span>周期表サイズ</span><button type="button" onclick="uiZoom(-6)">－</button><button type="button" onclick="uiZoom(6)">＋</button><span class="pt-zoom-tip">指で上下左右にスクロール／タップで選択</span>';
     sc.parentNode.insertBefore(z, sc);
   });
+}
+
+function uiNoticeInit() {
+  const html = `<details class="phone-notice" __OPEN__><summary>📱 スマホ表示の注意（おすすめしない使い方）</summary><ul>
+    <li><b>ドラッグ＆ドロップは非推奨</b>：スマホでは動かないことがあります。元素・ピースは<b>タップで選んで → マスをタップ</b>で入れてください。</li>
+    <li><b>手書き入力は非推奨</b>：画面が小さく書きにくく、認識ミスも増えます。<b>キーボード入力</b>がおすすめです。</li>
+    <li><b>周期表を全体表示するのは非推奨</b>：小さすぎて押し間違えます。「＋／−」で大きくして、指でスクロールしてください。</li>
+    <li><b>時間制限つきのゲームは縦向きだと忙しい</b>：画面を横向きにするか、練習モードがおすすめです。</li>
+    <li>ピンチ（拡大縮小）は使えません。見づらいときは「＋／−」や画面モードの切り替えを使ってください。</li></ul></details>`;
+  [["home", true], ["game", false], ["puzzle", false]].forEach(([v, open]) => {
+    const sec = document.getElementById("view-" + v);
+    if (!sec || sec.querySelector(".phone-notice")) return;
+    sec.insertAdjacentHTML("afterbegin", html.replace("__OPEN__", open ? "open" : ""));
+  });
+  const sw = document.getElementById("gp-input-switcher");
+  if (sw && !document.getElementById("gp-phone-mini")) {
+    sw.parentElement.insertAdjacentHTML("beforebegin", '<div id="gp-phone-mini" class="phone-notice-mini">📱 スマホでは「周期表ドラッグ」はタップ選択（元素をタップ→マスをタップ）で使ってください。手書きより<b>キーボード入力</b>がおすすめです。</div>');
+  }
 }
 (function () {
   const sv = switchView;
