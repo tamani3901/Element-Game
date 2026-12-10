@@ -975,6 +975,11 @@
     .slot-sub-box { width: 28px; height: 28px; font-size: 0.9rem; }
   }
   /* 理科ワーク */
+  .slot-count-hint { display: block; margin-top: 4px; padding: 2px 6px; font-size: 0.68rem; font-weight: 700; white-space: nowrap; cursor: pointer; border: 1px solid #93c5fd; border-radius: 8px; background: #eff6ff; color: #1d4ed8; }
+  .slot-count-hint.shown { background: #1d4ed8; color: #fff; }
+  .st-fig { margin: 10px 0; padding: 8px; border: 1px dashed var(--border); border-radius: 10px; text-align: center; }
+  .st-more-btn { margin: 2px 4px 2px 0; }
+  .st-more { margin-top: 8px; padding: 10px 12px; border-left: 4px solid var(--accent); background: var(--surface-2); border-radius: 8px; }
   .st-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 8px; }
   .st-eq { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; font-size: 1.3rem; font-weight: 800; margin: 14px 0; }
   .st-term { display: inline-flex; align-items: center; gap: 3px; }
@@ -1616,16 +1621,34 @@
     </div>
     <div style="display:grid; gap:10px; font-size:0.92rem;">
       <div class="card" style="margin:0; background:#f8fafc;">
-        <h4 style="margin:0 0 4px 0; color:var(--primary);">① 物質名 → 化学式 / ② 化学式 → できる物</h4>
-        <p style="margin:0;">「重曹」「食塩」「砂糖」などの物質名から化学式を調べたり、<code>CO2</code> や <code>CaCO3</code> から該当する物質を最大5件表示できます。元素単体は含まず、実在するもの（化合物）だけを収録しています。高分子は繰り返し単位で表記しています。</p>
+        <h4 style="margin:0 0 4px 0; color:var(--primary);">① 物質名 → 化学式 ／ ② 化学式 → できる物</h4>
+        <p style="margin:0;">「重曹」「食塩」「砂糖」などの名前から化学式を、<code>CO2</code> や <code>CaCO3</code> などの化学式からその物質を（最大5件）調べられます。キーボードと手書きで入力できます。元素単体は含まず、実在するもの（化合物）だけを収録。高分子は繰り返し単位で表記しています。</p>
       </div>
       <div class="card" style="margin:0; background:#f8fafc;">
         <h4 style="margin:0 0 4px 0; color:#b45309;">③ 元素合体ゲーム</h4>
-        <p style="margin:0;">お題の「もの」の元素と数を「キーボード」「手書き」「周期表ドラッグ」で合体させます。マスに入るのはそのものに含まれる元素だけ（それ以外は入りません）。個数は表示されないので、自分で個数を考えて合体させましょう！周期表の日本語表記はヘッダーまたは設定画面からいつでもON/OFFできます。</p>
+        <p style="margin:0 0 6px;">お題の「もの」を、元素と個数を合体させて完成させます。入力は「キーボード」「手書き」「周期表ドラッグ／タップ」。難易度は★1〜★5から選べます。</p>
+        <ul style="margin:0; padding-left:20px;">
+          <li>マスに入るのは、そのものに<b>含まれる元素だけ</b>（それ以外は入らず、ミスにも数えません）。</li>
+          <li>個数は表示されません。各マスの<b>＋／−</b>で自分で決めます。</li>
+          <li><b>🔢 個数ヒント</b>：マスの＋／−の下のボタンを押すと、そのマスに<b>必要な個数</b>が出ます（<b>何回でも使えます</b>。もう一度押すと隠れます。上級モードでは使えません）。</li>
+          <li><b>💡 ヒント</b>：マスの元素と個数をまとめて1つ教えます（回数制限あり）。</li>
+          <li>モード：🌱練習（回数無制限）／⚡標準（3回までチャンス）／🔥上級（一発勝負・ヒントなし）。</li>
+        </ul>
       </div>
       <div class="card" style="margin:0; background:#f8fafc;">
         <h4 style="margin:0 0 4px 0; color:#6d28d9;">④ 元素周期表パズル</h4>
-        <p style="margin:0;">基本41元素または全118元素の周期表を5つのモードで埋めるパズルです。モード5（記号直接入力）では大文字と小文字を厳密に区別します。</p>
+        <p style="margin:0;">基本41元素または全118元素の周期表を、5つのモードで埋めるパズルです。モード5（記号直接入力）では大文字と小文字を厳密に区別します。周期表の日本語表記はヘッダーまたは設定画面でON/OFFできます。</p>
+      </div>
+      <div class="card" style="margin:0; background:#f8fafc;">
+        <h4 style="margin:0 0 4px 0; color:#0f766e;">⑤ 理科ワーク（化学変化と原子・分子）</h4>
+        <p style="margin:0 0 6px;">学校のワークの内容を、解説と練習で学べます。まず「📖 解説」を読んでから練習するのがおすすめです。</p>
+        <ul style="margin:0; padding-left:20px;">
+          <li><b>📖 解説</b>：熱分解・電気分解・原子と元素記号・分子と化学式・反応式・酸化と還元・化学変化と熱・質量の割合のまとめ。図つきで、つまずきやすい所は<b>「🔍」ボタン</b>でくわしく読めます。</li>
+          <li><b>✏️ 反応式の係数</b>：左右の原子の数が等しくなる係数を入力します（1個のときも「1」）。</li>
+          <li><b>❓ 一問一答</b>：4択クイズ。<b>💡 答えと解説を見る</b>で答えを確認できます。</li>
+          <li><b>🧪 物質の分類</b>：単体・化合物・混合物、分子をつくる／つくらないを仕分けます。</li>
+          <li><b>⚖️ 質量の比</b>：銅4：1、マグネシウム3：2、鉄7：4の比を使って質量を計算します（「比を隠す」で上級）。</li>
+        </ul>
       </div>
     </div>
   </div>
@@ -3309,6 +3332,19 @@ function renderFormulaSlots() {
         subWrap.appendChild(miniBtns);
       }
 
+      if (gameState.mode !== "hard") {
+        const ch = document.createElement("button");
+        ch.type = "button";
+        ch.className = "slot-count-hint" + (slot.countPeek ? " shown" : "");
+        ch.textContent = slot.countPeek ? `必要${slot.targetCount}個` : "🔢個数";
+        ch.title = "押すと、このマスに必要な個数を表示（何回でも使えます）";
+        ch.addEventListener("click", (e) => {
+          e.stopPropagation();
+          slot.countPeek = !slot.countPeek;
+          renderFormulaSlots();
+        });
+        subWrap.appendChild(ch);
+      }
       unit.appendChild(subWrap);
     }
 
@@ -4330,11 +4366,83 @@ const ST_GUIDE = [
     <ul><li>銅：酸素：酸化銅 ＝ <b>4：1：5</b></li><li>マグネシウム：酸素：酸化マグネシウム ＝ <b>3：2：5</b></li><li>鉄：硫黄：硫化鉄 ＝ <b>7：4：11</b></li></ul>
     <p>結びついた酸素の質量 ＝ 加熱後の質量 − もとの金属の質量。<br>例：銅1.2gなら、4：1より酸素は1.2÷4＝0.3g、酸化銅は1.5g。<br>2つの物質が反応するとき、一方が多いと<b>過剰分は反応せずに残る</b>。</p>`]
 ];
+/* --- 解説の図・詳しい説明 --- */
+const stClr = { H: "#bfdbfe", O: "#f87171", C: "#9ca3af", Cu: "#f59e0b", Mg: "#a3e635", Fe: "#94a3b8", S: "#fde047" };
+const stSvg = (w, h, inner) => `<svg viewBox="0 0 ${w} ${h}" style="width:100%; max-width:${w + 80}px; height:auto; color:inherit;" font-size="12" fill="currentColor" font-family="sans-serif">${inner}</svg>`;
+// 原子の球を横に並べて1分子をかく
+const stM = (x, y, list) => list.map((t, i) => { const r = t === "H" ? 9 : 12, cx = x + i * 17;
+  return `<circle cx="${cx}" cy="${y}" r="${r}" fill="${stClr[t] || "#ddd"}" stroke="currentColor"/><text x="${cx}" y="${y + 4}" text-anchor="middle" font-size="${t === "H" ? 10 : 11}" font-weight="700" fill="#111">${t}</text>`; }).join("");
+const stArrow = (x, y) => `<path d="M${x} ${y} h28 m-6 -5 l6 5 l-6 5" fill="none" stroke="currentColor" stroke-width="2"/>`;
+const stBar = (y, a, b, la, lb, c1, c2, k) => `<rect x="10" y="${y}" width="${a * k}" height="22" fill="${c1}" stroke="currentColor"/><rect x="${10 + a * k}" y="${y}" width="${b * k}" height="22" fill="${c2}" stroke="currentColor"/>
+  <text x="${14}" y="${y + 15}" fill="#111">${la} ${a}</text><text x="${14 + a * k}" y="${y + 15}" fill="#111">${lb} ${b}</text><text x="${20 + (a + b) * k}" y="${y + 15}">＝ ${a + b}</text>`;
+const stBox = (x, y, w, t) => `<rect x="${x}" y="${y}" width="${w}" height="26" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="${x + w / 2}" y="${y + 17}" text-anchor="middle">${t}</text>`;
+const ST_FIG = {
+  0: stSvg(360, 165, `<polygon points="30,38 128,66 123,80 25,52" fill="#e0f2fe" stroke="currentColor" stroke-width="2"/>
+    <text x="6" y="28">炭酸水素ナトリウム（白い粉）</text><path d="M40 98 q7-18 14 0 q-7 8-14 0" fill="#f97316"/><text x="30" y="118">加熱</text>
+    <text x="135" y="52" fill="#dc2626" font-weight="700">口を少し下げる</text>
+    <polyline points="125,73 172,73 172,138" fill="none" stroke="currentColor" stroke-width="2"/>
+    <rect x="150" y="122" width="190" height="36" fill="#bfdbfe" stroke="currentColor" stroke-width="2"/><text x="260" y="146">水そう</text>
+    <rect x="160" y="98" width="26" height="52" fill="#fff" fill-opacity=".5" stroke="currentColor" stroke-width="2"/><text x="195" y="112">気体を集める（水上置換）</text>`),
+  1: stSvg(360, 170, `<rect x="110" y="25" width="44" height="115" fill="#bfdbfe" stroke="currentColor" stroke-width="2"/><rect x="200" y="25" width="44" height="115" fill="#bfdbfe" stroke="currentColor" stroke-width="2"/>
+    <rect x="111" y="26" width="42" height="64" fill="#fff"/><rect x="201" y="26" width="42" height="32" fill="#fff"/><line x1="111" y1="90" x2="153" y2="90" stroke="currentColor"/><line x1="201" y1="58" x2="243" y2="58" stroke="currentColor"/>
+    <text x="118" y="62" fill="#111">水素</text><text x="208" y="46" fill="#111">酸素</text><text x="108" y="18" font-weight="700">陰極（−）</text><text x="198" y="18" font-weight="700">陽極（＋）</text>
+    <text x="40" y="62">体積 2</text><text x="258" y="46">体積 1</text><text x="100" y="162">水素：酸素 ＝ 2：1</text>`),
+  3: stSvg(360, 150, `${stM(30, 40, ["H", "H"])}<text x="70" y="44">水素分子 H₂</text>${stM(190, 40, ["H", "O", "H"])}<text x="245" y="44">水分子 H₂O</text>
+    <text x="10" y="86" font-weight="700">2H₂O ＝ 水分子が2個</text>${stM(30, 112, ["H", "O", "H"])}${stM(110, 112, ["H", "O", "H"])}<text x="170" y="116">→ H原子4個・O原子2個</text>
+    <text x="10" y="142" fill="#dc2626" font-size="10.5">前の数字＝分子の数　右下の数字＝分子の中の原子の数</text>`),
+  4: stSvg(360, 130, `${stM(14, 34, ["H", "O", "H"])}${stM(14, 76, ["H", "O", "H"])}${stArrow(70, 55)}${stM(115, 34, ["H", "H"])}${stM(115, 76, ["H", "H"])}<text x="150" y="58">＋</text>${stM(175, 55, ["O", "O"])}
+    <text x="10" y="116" font-weight="700">2H₂O → 2H₂ + O₂　　H：4＝4　O：2＝2</text>`),
+  5: stSvg(360, 130, `${stM(14, 40, ["Cu", "O"])}<text x="60" y="44">＋</text>${stM(80, 40, ["C"])}${stArrow(108, 40)}${stM(150, 40, ["Cu"])}<text x="172" y="44">＋</text>${stM(195, 40, ["O", "C", "O"])}
+    <path d="M40 54 Q70 90 88 54" fill="none" stroke="#dc2626" stroke-width="2"/><text x="20" y="84" fill="#dc2626">酸素が C へ移る</text>
+    <text x="10" y="108" font-size="11">CuO：酸素をうばわれた＝還元　C：酸素と結びついた＝酸化</text>`),
+  7: stSvg(360, 125, `${stBar(8, 4, 1, "銅", "酸素", "#fbbf24", "#f87171", 30)}${stBar(42, 3, 2, "Mg", "酸素", "#a3e635", "#f87171", 30)}${stBar(76, 7, 4, "鉄", "硫黄", "#94a3b8", "#fde047", 20)}
+    <text x="10" y="116" font-size="11">どの反応も、質量の比は一定（銅：酸素＝4：1 など）</text>`)
+};
+ST_FIG[3] += stSvg(360, 120, `${stBox(140, 4, 70, "物質")}${stBox(60, 46, 90, "純粋な物質")}${stBox(220, 46, 80, "混合物")}${stBox(20, 88, 70, "単体")}${stBox(120, 88, 80, "化合物")}
+    <g stroke="currentColor"><line x1="175" y1="30" x2="105" y2="46"/><line x1="175" y1="30" x2="260" y2="46"/><line x1="105" y1="72" x2="55" y2="88"/><line x1="105" y1="72" x2="160" y2="88"/></g>
+    <text x="215" y="96" font-size="11">空気・食塩水</text>`);
+
+const ST_MORE = {
+  0: [["なぜ試験管の口を下げるの？", "加熱すると水が出る。口が上がっていると、口の近くで冷えた水滴が熱い底に流れ落ちて、急に冷やされた試験管が<b>割れる</b>。口を下げれば水は口の方へ流れて安全。"],
+      ["なぜガラス管を先に抜くの？", "加熱をやめると中の気体が冷えて体積が減る。ガラス管が水に入ったままだと<b>水が逆流</b>して熱い試験管が割れる。順番は<b>①ガラス管を抜く → ②火を消す</b>。"],
+      ["最初に出る気体を集めないのは？", "装置の中にもともと入っていた<b>空気</b>が先に押し出されるから。最初の気体は空気がほとんどなので使わない。"],
+      ["フェノールフタレインの色の見方", "アルカリ性が強いほど赤が濃い。炭酸ナトリウム（<b>濃い赤</b>）＞炭酸水素ナトリウム（<b>うすい赤</b>）。加熱後に色が濃くなれば、別の物質ができた証拠。"]],
+  1: [["水素：酸素が2：1になるわけ", "H₂O 2個を分解すると H₂ が2個、O₂ が1個できる（2H₂O → 2H₂ + O₂）。気体の体積は分子の数に比例するので <b>水素2：酸素1</b>。"],
+      ["陰極・陽極の覚え方", "電源の<b>−</b>につないだ側が陰極、<b>＋</b>側が陽極。陰極から<b>水素</b>、陽極から<b>酸素</b>。"],
+      ["なぜ水酸化ナトリウムを入れる？", "純粋な水は電流が流れにくいので、<b>電流を流しやすくする</b>ために少し溶かす。出てくる気体は水が分解してできたもの。"],
+      ["塩化銅水溶液の電気分解", "CuCl₂ → Cu + Cl₂。陰極に<b>銅</b>が付き、陽極から<b>塩素</b>が発生。塩素は赤インクの色を消す（漂白作用）。"]],
+  2: [["元素と原子のちがい", "<b>原子</b>は実際の小さな粒（1個、2個と数える）。<b>元素</b>は原子の「種類」の名前（水素・酸素など）。"],
+      ["まちがえやすい元素記号", "大文字・小文字で別物になる。<b>Co</b>（コバルト）と<b>CO</b>（一酸化炭素）、<b>S</b>（硫黄）と<b>Si</b>（ケイ素）、<b>Cu</b>（銅）と<b>Cl</b>（塩素）。"]],
+  3: [["分子をつくる？つくらない？の見分け方", "<b>金属</b>（Cu・Ag・Mg・Zn）と<b>炭素C</b>、そして<b>金属＋非金属の化合物</b>（NaCl・CuO・Ag₂O・MgO）は分子をつくらない。<b>非金属だけ</b>（H₂・O₂・N₂・H₂O・CO₂・NH₃）は分子をつくる。"],
+      ["2H₂O の読み方", "前の2＝<b>分子の数</b>（水分子2個）。H₂ の小さい2＝<b>Hの数</b>。合計は H 4個・O 2個。"],
+      ["単体と化合物の見分け方", "化学式の元素記号が<b>1種類</b>なら単体（H₂・O₂・Cu）、<b>2種類以上</b>なら化合物（H₂O・NaCl・CO₂）。"]],
+  4: [["係数合わせをステップで（メタンの燃焼）", "CH₄ + O₂ → CO₂ + H₂O<br>①Cは左右1個でOK　②Hは左4・右2 → H₂Oを2個にして <b>2H₂O</b>　③Oは右が 2＋2＝4 → O₂を2個にして <b>2O₂</b>　④確認：C1＝1、H4＝4、O4＝4<br>答え：<b>CH₄ + 2O₂ → CO₂ + 2H₂O</b>"],
+      ["係数と右下の数字のちがい", "右下の小さい数字は<b>分子の中の原子の数</b>で、変えてはいけない（H₂O を H₂O₂ にすると別の物質）。<b>係数</b>は分子の個数で、数を合わせるために自由に変える。"],
+      ["数えるコツ", "いろいろな物質に出てくる<b>酸素Oは最後</b>に合わせる。まず1回しか出ない元素から合わせるとラク。"]],
+  5: [["なぜ酸化と還元は同時に起こる？", "CuO + C → Cu + CO₂ では、酸素が CuO から C へ<b>移る</b>。酸素を失った CuO は還元、受け取った C は酸化。酸素のやりとりなので片方だけは起こらない。"],
+      ["酸化・還元の見分け方", "<b>酸素と結びつく＝酸化</b>、<b>酸素をうばわれる＝還元</b>。炭素や水素は酸素と結びつきやすいので、酸化銅を還元できる。"],
+      ["燃焼・さびとのちがい", "どれも酸化。熱や光を出して激しく進むのが<b>燃焼</b>、ゆっくり進むのが<b>さび</b>。"]],
+  6: [["発熱・吸熱の見分け方", "反応中に<b>温度が上がれば発熱反応</b>（カイロ・加熱式弁当）、<b>下がれば吸熱反応</b>（水酸化バリウム＋塩化アンモニウム、クエン酸＋炭酸水素ナトリウム）。"]],
+  7: [["質量比の計算手順（銅）", "銅：酸素：酸化銅＝4：1：5。銅2.4gなら <b>2.4÷4＝0.6</b>（比1あたり）。酸素は 0.6×1＝0.6g、酸化銅は 0.6×5＝3.0g。"],
+      ["余る物質がある問題", "銅3.0gと酸素0.5gが反応：酸素0.5gが結びつく銅は 0.5×4＝2.0g。<b>銅1.0gが余る</b>。できる酸化銅は 2.5g。少ない方に合わせて考える。"],
+      ["加熱前後の質量から酸素を求める", "結びついた酸素＝加熱後の質量−もとの金属の質量。銅1.6g→加熱後2.0gなら酸素0.4g（比4：1と一致）。"],
+      ["質量が増える・減る理由", "気体が<b>逃げれば減る</b>、空気が<b>入れば増える</b>。密閉していれば反応前後で全体の質量は変わらない。"]]
+};
 function stGuide() {
-  stEl("st-body").innerHTML = ST_GUIDE.map((g, i) =>
-    `<details class="st-det" ${i === 0 ? "open" : ""}><summary>${g[0]}</summary><div class="st-det-body">${g[1]}</div></details>`).join("") +
+  stEl("st-body").innerHTML = ST_GUIDE.map((g, i) => `<details class="st-det" ${i === 0 ? "open" : ""}><summary>${g[0]}</summary><div class="st-det-body">${g[1]}
+    ${ST_FIG[i] ? `<div class="st-fig">${ST_FIG[i]}</div>` : ""}
+    ${(ST_MORE[i] || []).map((m, j) => `<button class="btn btn-outline btn-sm st-more-btn" onclick="stMore(${i},${j},this)">🔍 ${m[0]}</button>`).join(" ")}
+    <div class="st-more-area" id="st-more-${i}"></div></div></details>`).join("") +
     `<p class="st-note">読んだら「反応式の係数」「一問一答」などで練習しよう。わからない問題は「答えと解説を見る」で確認できるよ。</p>`;
 }
+function stMore(i, j, btn) {
+  const area = stEl("st-more-" + i), key = i + "-" + j;
+  area.parentElement.querySelectorAll(".st-more-btn").forEach(b => b.classList.remove("btn-primary"));
+  if (area.dataset.k === key) { area.dataset.k = ""; area.innerHTML = ""; return; }
+  area.dataset.k = key; btn.classList.add("btn-primary");
+  area.innerHTML = `<div class="st-more"><b>🔍 ${ST_MORE[i][j][0]}</b><br>${ST_MORE[i][j][1]}</div>`;
+}
+
 function stAtomLine() {
   const q = stS.cur;
   const f = a => { const t = {}; a.forEach(([c, s]) => { s.replace(/([A-Z][a-z]?)(\d*)/g, (_, e, n) => { t[e] = (t[e] || 0) + c * (+n || 1); }); });
