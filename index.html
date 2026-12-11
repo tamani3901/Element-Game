@@ -1249,14 +1249,16 @@
       <div class="grid-2">
         <div>
           <div class="option-group">
-            <span class="option-label">1. 難易度（星1〜星5・ランダム）</span>
+            <span class="option-label">1. 難易度（星の数 または 星の範囲）</span>
             <div class="chip-select" id="opt-difficulty">
               <button class="choice-pill selected" data-val="1">★☆☆☆☆ (星1)</button>
               <button class="choice-pill" data-val="2">★★☆☆☆ (星2)</button>
               <button class="choice-pill" data-val="3">★★★☆☆ (星3)</button>
               <button class="choice-pill" data-val="4">★★★★☆ (星4)</button>
               <button class="choice-pill" data-val="5">★★★★★ (星5)</button>
-              <button class="choice-pill" data-val="random">🎲 ランダム (星1〜5)</button>
+              <button class="choice-pill" data-val="1-3">🎲 星1〜3（やさしめ）</button>
+              <button class="choice-pill" data-val="3-5">🎲 星3〜5（むずかしめ）</button>
+              <button class="choice-pill" data-val="random">🎲 星1〜5（すべて）</button>
             </div>
           </div>
 
@@ -1683,9 +1685,9 @@
       </div>
       <div class="card" style="margin:0; background:#f8fafc;">
         <h4 style="margin:0 0 4px 0; color:#b45309;">③ 元素合体ゲーム</h4>
-        <p style="margin:0 0 6px;">お題の「もの」を、元素と個数を合体させて完成させます。入力は「キーボード」「手書き」「周期表ドラッグ／タップ」。難易度は★1〜★5から選べます。</p>
+        <p style="margin:0 0 6px;">お題の「もの」を、元素と個数を合体させて完成させます。入力は「キーボード」「手書き」「周期表ドラッグ／タップ」。難易度は★1〜★5、または範囲（★1〜3／★3〜5／★1〜5）から選べます。</p>
         <ul style="margin:0; padding-left:20px;">
-          <li>マスに入るのは、そのものに<b>含まれる元素だけ</b>（それ以外は入らず、ミスにも数えません）。</li>
+          <li>マスに入るのは、そのものに<b>含まれる元素だけ</b>（それ以外は入らず、ミスにも数えません）。「順不同OK」のときは、どの順番で入れても<b>その元素が入るマスへ自動で入ります</b>。</li>
           <li>個数は表示されません。各マスの<b>＋／−</b>で自分で決めます。</li>
           <li><b>🔢 個数ヒント</b>：マスの＋／−の下のボタンを押すと、そのマスに<b>必要な個数</b>が出ます（<b>何回でも使えます</b>。もう一度押すと隠れます。上級モードでは使えません）。</li>
           <li><b>💡 ヒント</b>：マスの元素と個数をまとめて1つ教えます（回数制限あり）。</li>
@@ -3171,8 +3173,9 @@ function startGame(mode) {
   const all = getAllSubstances();
   let pool = all;
   if (gameState.difficulty !== "random") {
-    const d = parseInt(gameState.difficulty, 10);
-    pool = all.filter(s => getEffectiveDifficulty(s) === d);
+    const [lo, hi] = String(gameState.difficulty).split("-").map(Number);
+    const dMin = lo, dMax = hi || lo;
+    pool = all.filter(s => { const d = getEffectiveDifficulty(s); return d >= dMin && d <= dMax; });
   }
   if (pool.length === 0) pool = all;
 
@@ -3238,8 +3241,7 @@ function loadQuestion(idx) {
 
   document.getElementById("gp-diff-stars").textContent = starsHTML(effDiff);
   document.getElementById("gp-order-badge").textContent =
-    (gameState.orderRule === "any" ? "順不同OK" : "左から順番に入力") +
-    (includeSubComponents ? " / 全成分" : " / 主成分");
+    (gameState.orderRule === "any" ? "順不同OK（自動で入るマスへ）" : "左から順番に入力");
   document.getElementById("gp-target-name").textContent = q.name;
   document.getElementById("gp-feedback").textContent = "";
   document.getElementById("gp-kb-elem").value = "";
@@ -3524,6 +3526,19 @@ function applyElementAttempt(symbol, addCount, preferredSlotIndex) {
   gameState.currentUserEntries.push(entryLabel);
 
   const fb = document.getElementById("gp-feedback");
+
+  // 順不同：入れた順番に関係なく、その元素が入るマス（正しい並びの位置）へ自動で入れる
+  if (gameState.orderRule === "any") {
+    const autoIdx = gameState.slots.findIndex(s => s.symbol === symbol);
+    const autoSlot = gameState.slots[autoIdx];
+    if (autoSlot.userSymbol !== symbol) { autoSlot.userSymbol = symbol; autoSlot.userCount = 0; }
+    autoSlot.userCount += addCount;
+    fb.style.color = "var(--primary)";
+    fb.textContent = `🧪 「${symbol}」を入るマスにセットしました（現在 ${autoSlot.userCount}個）`;
+    renderFormulaSlots();
+    autoCheckIfExactMatch();
+    return;
+  }
 
   if (preferredSlotIndex !== null && gameState.slots[preferredSlotIndex]) {
     const targetSlot = gameState.slots[preferredSlotIndex];
